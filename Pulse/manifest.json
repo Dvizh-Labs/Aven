@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Pulse",
+  "description": "Tab mixer, 10-band EQ, dialogue boost, headphone spatial effects and smart leveling. Free, ad-free and open source. RU / EN.",
+  "version": "4.9.0",
+  "options_page": "customize.html",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "tabs",
+    "activeTab",
+    "favicon"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pulse"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://xsite-alt.github.io/Pulse/*"
+      ],
+      "js": [
+        "site.js"
+      ]
+    }
+  ],
+  "commands": {
+    "pulse-mute": {
+      "description": "Pulse · Выключить или вернуть звук / Mute or restore",
+      "global": true,
+      "suggested_key": {
+        "default": "Ctrl+Shift+8"
+      }
+    },
+    "pulse-dim": {
+      "description": "Pulse · Тише в 5 раз / Dim or restore",
+      "global": true,
+      "suggested_key": {
+        "default": "Ctrl+Shift+9"
+      }
+    },
+    "pulse-up": {
+      "description": "Pulse · Громче / Volume up"
+    },
+    "pulse-down": {
+      "description": "Pulse · Тише / Volume down"
+    }
+  }
+}

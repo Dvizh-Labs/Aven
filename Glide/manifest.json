@@ -1,0 +1,12 @@
+{
+ "manifest_version":3,"name":"Glide — Picture in Picture","version":"0.1.0","minimum_chrome_version":"116",
+ "description":"Мини-плеер с перемоткой, громкостью и скоростью. Alt+P — открыть или вернуть видео.",
+ "permissions":["activeTab","scripting"],
+ "icons":{"16":"16.png","48":"48.png","128":"128.png"},
+ "background":{"service_worker":"worker.js"},
+ "action":{"default_title":"Glide · открыть / вернуть (Alt+P)"},
+ "commands":{
+ "_execute_action":{"suggested_key":{"default":"Alt+P"},"description":"Открыть или вернуть видео"},
+ "native":{"suggested_key":{"default":"Alt+Shift+P"},"description":"Стандартная картинка в картинке Chrome"}
+ }
+}
