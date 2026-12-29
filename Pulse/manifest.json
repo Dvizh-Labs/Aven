@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pulse",
   "description": "Tab mixer, 10-band EQ, dialogue boost, headphone spatial effects and smart leveling. Free, ad-free and open source. RU / EN.",
-  "version": "4.9.0",
+  "version": "4.9.1",
   "options_page": "customize.html",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -30,6 +30,15 @@
       ],
       "js": [
         "site.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://aven-extensions.ribbedchaff33.chatgpt.site/*",
+        "https://dvizh-labs.github.io/Aven/*"
+      ],
+      "js": [
+        "aven.js"
       ]
     }
   ],

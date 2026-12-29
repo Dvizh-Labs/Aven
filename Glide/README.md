@@ -2,7 +2,7 @@
 
 # Glide — Picture in Picture
 
-[Скачать Glide 1.0](../downloads/Glide-1.0.zip?raw=true) · [Установка](../README.md#установка) · [English](../README.en.md)
+[Скачать Glide 1.0](../downloads/Glide-1.0.1.zip?raw=true) · [Установка](../README.md#установка) · [English](../README.en.md)
 
 Открой видео, нажми **Alt + G** и переключись на игру или документ. Вкладку с роликом оставь открытой.
 

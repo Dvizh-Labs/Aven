@@ -1,4 +1,4 @@
-Glide 1.0 • Aven by Dvizh Labs • Chrome 116+ • Тестовая сборка
+Glide 1.0.1 • Aven by Dvizh Labs • Chrome 116+ • Тестовая сборка
 
 Распакуй архив в постоянную папку. Открой chrome://extensions, включи режим разработчика и нажми «Загрузить распакованное расширение». Выбери папку Glide с manifest.json. При обновлении замени файлы в старой папке и нажми «Обновить» на карточке Glide.
 
@@ -16,3 +16,5 @@ Glide 1.0 • Aven by Dvizh Labs • Chrome 116+ • Тестовая сборк
 English
 Extract the archive. In chrome://extensions enable Developer mode and Load unpacked. Select the Glide folder containing manifest.json.
 Play a video, then press Alt+G. Close to pause or use the arrow to return to the tab. Right-click the extension icon to open Settings. If a website resets playback use Alt+Shift+G for native PiP, where close behavior may differ.
+
+Aven • На сайте Aven расширение сообщает странице свой номер версии для проверки обновлений.

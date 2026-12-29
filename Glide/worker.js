@@ -28,7 +28,8 @@ async function launch(tab,native,src=""){
  }catch{}
 }
 
-async function glidePlayer(native,cfg,src=''){
+async function glidePlayer(native,cfg,src='',retry=false){
+ globalThis.glidePrompt?.remove()
  const t=(ru,en)=>(cfg.language==='auto'?navigator.language.toLowerCase().startsWith('en'):cfg.language==='en')?en:ru
  const doc=document
  if(globalThis.glideSession && !globalThis.glideSession.closed){
@@ -38,7 +39,7 @@ async function glidePlayer(native,cfg,src=''){
  const videos=[]
  function scan(root){
   for(const el of root.querySelectorAll('*')){
-   if(el.localName==='video' && el.readyState && el.videoWidth){
+   if(el.localName==='video' && el.readyState && el.videoWidth && !el.ended){
     const r=el.getBoundingClientRect()
     const area=Math.max(0,Math.min(innerWidth,r.right)-Math.max(0,r.left))*Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))
     videos.push({el,score:(src&&el.currentSrc===src?1e12:0)+(!el.paused?1e10:0)+(!el.muted&&el.volume?1e8:0)+area})
@@ -52,8 +53,38 @@ async function glidePlayer(native,cfg,src=''){
  if(!v)return t('Запусти видео или открой его на сайте источника','Play a video or open its original site')
  const home=v.ownerDocument
  if(home.pictureInPictureElement){await home.exitPictureInPicture();return}
- const fallback=async()=>{
-  try{await v.requestPictureInPicture()}catch{return t('PiP недоступен. Открой видео на сайте источника','PiP unavailable. Try the original site')}
+ const fallback=async(reason)=>{
+  // Let the user explicitly activate the page if browser focus was lost.
+  if(!retry && (reason?.name==='NotAllowedError'||!navigator.userActivation.isActive)){
+   promptUser(reason)
+   return
+  }
+  try{await v.requestPictureInPicture()}catch(err){
+   promptUser(err)
+  }
+ }
+ function promptUser(reason){
+  const box=doc.createElement('div')
+  globalThis.glidePrompt=box
+  box.style.cssText='all:initial;position:fixed;bottom:24px;right:18px;z-index:2147483647'
+  const root=box.attachShadow({mode:'closed'})
+  const panel=doc.createElement('div')
+  panel.style.cssText='background:#191a20;color:white;border:1px solid #ffffff30;border-radius:18px;box-shadow:0 10px 35px #0006;padding:18px;max-width:min(310px,75vw);font:15px/1.45 system-ui'
+  root.append(panel)
+  const msg=doc.createElement('div')
+  msg.textContent=retry?'Glide · '+(reason?.name||'PiP')+' · '+t('Плеер отклонил запрос. Попробуй другую вкладку с видео.','Player rejected the request. Try another video tab.'):t('Glide · Нажми здесь, чтобы открыть видео поверх окон.','Glide · Click here to open video on top.')
+  panel.append(msg)
+  function action(label,fn){
+   const btn=doc.createElement('button')
+   btn.textContent=label
+   btn.style.cssText='border:0;border-radius:10px;margin:12px 8px 0 0;padding:9px 14px;background:#f0f3fa;color:#14151a;cursor:pointer;font:600 14px system-ui'
+   btn.onclick=e=>{if(e.isTrusted){box.remove();fn()}}
+   panel.append(btn)
+  }
+  if(!retry)action(t('Открыть','Open'),()=>glidePlayer(native,cfg,src,true))
+  action(t('Закрыть','Close'),()=>{})
+  doc.documentElement.append(box)
+  setTimeout(()=>box.remove(),20000)
  }
  if(native||home!==doc||!window.documentPictureInPicture)return fallback()
  let w
@@ -61,7 +92,7 @@ async function glidePlayer(native,cfg,src=''){
   const ratio=v.videoWidth/v.videoHeight
   const width=Math.round(Math.max(240,Math.min(cfg.width,620*ratio)))
   w=await window.documentPictureInPicture.requestWindow({width,height:Math.min(650,Math.round(width/ratio)),preferInitialWindowPlacement:true,disallowReturnToOpener:true})
- }catch{return fallback()}
+ }catch(err){return fallback(err)}
  globalThis.glideSession=w
  const d=w.document,b=d.body
  d.title='Glide'

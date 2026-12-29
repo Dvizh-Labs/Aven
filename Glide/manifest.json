@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glide — Picture in Picture",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimum_chrome_version": "116",
   "description": "Glide by Aven · Видео поверх окон, игровой режим и таймер сна. Picture in Picture, game mode and sleep timer.",
   "permissions": [
@@ -35,5 +35,16 @@
       "description": "Стандартная картинка в картинке Chrome"
     }
   },
-  "options_page": "settings.html"
+  "options_page": "settings.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://aven-extensions.ribbedchaff33.chatgpt.site/*",
+        "https://dvizh-labs.github.io/Aven/*"
+      ],
+      "js": [
+        "aven.js"
+      ]
+    }
+  ]
 }

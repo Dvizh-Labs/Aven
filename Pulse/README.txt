@@ -81,3 +81,5 @@ Pulse is free, open-source and ad-free. GPL-3.0-only. See LICENSE.txt.
 После удаления открывается добровольная оценка. Можно скопировать текст или открыть черновик публичного обращения на GitHub. Публикацию подтверждаешь сам. Отключить страницу можно в Все настройки → Управление.
 
 EN · Mixer → Float. Keep the mixer open. Ctrl+Shift+8 toggles mute, Ctrl+Shift+9 dims connected regular tabs. Remap keys or disable the feedback page in All settings → Controls. Share a sound code via EQ → Presets.
+
+Aven • На сайте Aven расширение сообщает странице свой номер версии для проверки обновлений.
