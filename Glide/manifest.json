@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glide — Picture in Picture",
-  "version": "1.0.1",
+  "version": "1.5.0",
   "minimum_chrome_version": "116",
   "description": "Glide by Aven · Видео поверх окон, игровой режим и таймер сна. Picture in Picture, game mode and sleep timer.",
   "permissions": [
@@ -19,20 +19,21 @@
     "service_worker": "worker.js"
   },
   "action": {
-    "default_title": "Glide · Alt+G"
+    "default_title": "Glide · Alt+G",
+    "default_popup": "popup.html"
   },
   "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Alt+G"
-      },
-      "description": "Открыть или вернуть видео"
-    },
     "native": {
       "suggested_key": {
         "default": "Alt+Shift+G"
       },
       "description": "Стандартная картинка в картинке Chrome"
+    },
+    "toggle": {
+      "suggested_key": {
+        "default": "Alt+G"
+      },
+      "description": "Открыть или вернуть видео"
     }
   },
   "options_page": "settings.html",
@@ -46,5 +47,9 @@
         "aven.js"
       ]
     }
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ]
 }

@@ -177,3 +177,6 @@ if(chrome.runtime.setUninstallURL){
    if(area==='local'&&(changes.feedback49||changes.prefs?.newValue?.lang!==changes.prefs?.oldValue?.lang))updateFeedback().catch(console.error)
  })
 }
+chrome.runtime.onMessage.addListener((msg,sender)=>{
+ if(msg.aven==='settings'&&sender.id===chrome.runtime.id&&/^https:\/\/(aven-extensions\.ribbedchaff33\.chatgpt\.site\/|dvizh-labs\.github\.io\/Aven\/)/.test(sender.url||''))chrome.runtime.openOptionsPage()
+})

@@ -8,7 +8,7 @@ function draw(){
  $('#keys').textContent=t('Горячие клавиши','Shortcuts')
  $('#reset').textContent=t('Сбросить','Reset')
  const tour=[
- [t('Видео поверх окон','Video on top'),t('Запусти ролик и нажми Alt + G или значок Glide. Попробуй кнопки на макете выше.','Play a video and press Alt + G or click Glide. Try the preview controls above.')],
+ [t('Видео поверх окон','Video on top'),t('Запусти ролик и нажми Alt + G или открой меню Glide. Попробуй кнопки на макете выше.','Play a video and press Alt + G or open the Glide menu. Try the preview controls above.')],
  [t('Вернуть или остановить?','Return or stop?'),t('Стрелка вверху вернёт видео во вкладку. Крестик закроет окно и поставит видео на паузу.','The top arrow returns video to the tab. Closing the window pauses playback.')],
  [t('Игра без лишних движений','Quiet controls'),t('Игровой режим убирает анимации и быстрее прячет панель. Для сложных сайтов попробуй стандартный PiP через Alt + Shift + G.','Game mode removes transitions and hides controls sooner. For tricky sites try native PiP with Alt + Shift + G.')]]
  $('h1').textContent=tour[slide][0];$('p').textContent=tour[slide][1]
@@ -26,7 +26,7 @@ function draw(){
   e.onchange=async()=>{
    cfg[key]=opts?(typeof defaults[key]==='number'?+e.value:e.value):e.checked
    await chrome.storage.local.set({[key]:cfg[key]})
-   if(['theme','language','accent'].includes(key)){draw();$('#cfg-'+key).focus()}
+   if(['theme','language','accent'].includes(key)){restorePanel();draw();$('#cfg-'+key).focus()}
    preview()
    $('[role=status]').textContent=translate(cfg)('Сохранено · для следующего окна','Saved · applies to next window')
   }
@@ -72,3 +72,48 @@ $('#play').onclick=()=>{
  preview()
 }
 chrome.storage.local.get(defaults).then(v=>{cfg=v;draw()})
+const toolsPane=document.createElement('article')
+$('footer').after(toolsPane)
+toolsPane.style.padding='16px'
+function restorePanel(){
+ const t=translate(cfg)
+ toolsPane.replaceChildren()
+ const title=document.createElement('strong');title.textContent='Aven Restore';toolsPane.append(title)
+ const msg=document.createElement('p')
+ msg.textContent=t('Копия включает настройки и домены профилей.','Backups include settings and profile domains.')
+ toolsPane.append(msg)
+ const button=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;toolsPane.append(b)}
+ button(t('Экспорт','Export'),async()=>{
+  const data=await chrome.storage.local.get({...defaults,sites:{}})
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Glide',schema:1,data})],{type:'application/json'}))
+  a.download='Glide-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ })
+ const file=document.createElement('input');file.type='file';file.accept='.json'
+ button(t('Импорт','Import'),()=>file.click())
+ file.onchange=async()=>{
+  const f=file.files[0];if(!f)return
+  try{
+   if(f.size>512000)throw Error()
+   const {app,schema,data}=JSON.parse(await f.text())
+   if(app!=='Glide'||schema!==1||!data||typeof data.sites!=='object'||Array.isArray(data.sites))throw Error()
+   const allowed={width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
+   const valid=(k,v)=>allowed[k]?.includes(v)??(typeof defaults[k]==='boolean'&&typeof v==='boolean')
+   const next={sites:{}}
+   for(const k of Object.keys(defaults)){if(!valid(k,data[k]))throw Error();next[k]=data[k]}
+   for(const [domain,profile] of Object.entries(data.sites)){
+    if(!/^[a-z0-9.-]+$/i.test(domain)||Object.hasOwn(Object.prototype,domain)||typeof profile!=='object'||Array.isArray(profile))throw Error()
+    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width'].includes(k)||!valid(k,v))throw Error()
+    next.sites[domain]=profile
+   }
+   if(!confirm(t('Заменить настройки Glide?','Replace Glide settings?')))return
+   const previous=await chrome.storage.local.get({...defaults,sites:{}})
+   await chrome.storage.local.set({...next,previous});location.reload()
+  }catch{msg.textContent=t('Не удалось загрузить копию Glide','Invalid Glide backup')}
+ }
+ button(t('Отменить импорт','Undo import'),async()=>{
+  const {previous}=await chrome.storage.local.get('previous')
+  if(!previous){msg.textContent=t('Нет копии','No backup');return}
+  await chrome.storage.local.set(previous);await chrome.storage.local.remove('previous');location.reload()
+ })
+}
+chrome.storage.local.get(defaults).then(v=>{cfg=v;restorePanel()})

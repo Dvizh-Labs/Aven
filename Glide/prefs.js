@@ -1,2 +1,6 @@
-const defaults={language:'auto',theme:'auto',accent:'mint',gaming:false,compact:false,step:10,width:480,delay:2.2,title:true,clock:true,volume:true,remaining:false,restore:false,stats:false}
-const translate=cfg=>(ru,en)=>(cfg.language==='auto'?navigator.language.toLowerCase().startsWith('en'):cfg.language==='en')?en:ru
+var defaults={language:'auto',theme:'auto',accent:'mint',gaming:false,compact:false,step:10,width:480,delay:2.2,title:true,clock:true,volume:true,remaining:false,restore:false,stats:false}
+var translate=cfg=>(ru,en)=>(cfg.language==='auto'?navigator.language.toLowerCase().startsWith('en'):cfg.language==='en')?en:ru
+async function configFor(host){
+ const cfg=await chrome.storage.local.get({...defaults,sites:{}})
+ return {...cfg,...cfg.sites[host],sites:undefined}
+}
