@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glide — Picture in Picture",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "minimum_chrome_version": "116",
   "description": "Glide by Aven · Видео поверх окон, игровой режим и таймер сна. Picture in Picture, game mode and sleep timer.",
   "permissions": [

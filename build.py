@@ -1,6 +1,6 @@
 """Package stable builds and separate experimental builds from the same sources."""
 from pathlib import Path
-from zipfile import ZipFile,ZIP_DEFLATED
+from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
 import json,hashlib
 catalog={}
 for product in ('Pulse','Glide'):
@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=base.copy()
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='4.10.0' if product=='Pulse' else '1.6.0'
+   manifest['version']='5.1.0' if product=='Pulse' else '2.1.0'
    manifest['version_name']=manifest['version']+' Beta'
    manifest.pop('commands',None)
   folder=product+('-Beta' if beta else '')
@@ -43,9 +43,9 @@ document.querySelector('#num').addEventListener('keydown',event=>{
 })
 """
      if f.name=='popup.js' and product=='Glide':data=data.replace('   ·   Alt + G'.encode(),b'   Beta')
-     if f.name=='settings.html':data=data.replace(b'1.5<',b'1.6 Beta<')
+     if f.name=='settings.html':data=data.replace(b'2.0<',b'2.1 Beta<')
      if f.name=='README.txt':data=b'Beta build. Shortcuts are not preassigned. Open from the toolbar.\n'+data
-    archive.writestr(folder+'/'+f.name,data)
+    archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
   target.write_bytes(path.read_bytes())
   catalog[folder.lower()]=dict(version=manifest['version'],file=name,sha256=hashlib.sha256(path.read_bytes()).hexdigest())

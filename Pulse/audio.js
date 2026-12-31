@@ -177,6 +177,10 @@ async function update(ch,s) {
       await ctx.audioWorklet.addModule('peak.js')
       ch.guard.disconnect()
       ch.guard=new AudioWorkletNode(ctx,'pulse-peak',{outputChannelCount:[2]})
+      ch.guard.port.onmessage=({data})=>{
+        ch.attenuation=data
+        ch.lastLimit=Date.now()
+      }
     }catch{/* Если AudioWorklet недоступен, остаётся мягкое ограничение WaveShaper. */}
   }
   if(ch.limited!==limit||ch.guarded!==guarded) {
@@ -226,15 +230,19 @@ async function handle({op,id,token,state,value,privateMode}) {
       masters[group]=Math.min(100,Math.max(0,Math.round(value)))
     }
     if(op==='silence'||Number.isFinite(value)){
-      for(const ch of channels.values())if(ch.group===group)
-        ch.bus.gain.setTargetAtTime(silenced[group]?0:masters[group]/100,ch.ctx.currentTime,.012)
+      for(const ch of channels.values())if(ch.group===group){
+        const param=ch.bus.gain,t=ch.ctx.currentTime
+        param.cancelAndHoldAtTime(t)
+        const target=silenced[group]?0:masters[group]/100
+        param.linearRampToValueAtTime(target,t+(target>param.value?(ch.state?.fade??400)/1000:.035))
+      }
     }
     return {master:masters[group],muted:silenced[group],dimmed:beforeDim[group]!==null}
   }
   if(op==='meters')return Object.fromEntries([...channels].map(([k,ch])=>[k,ch.target?peakOf(ch):0]))
   if(op==='stats'){
     const ch=channels.get(id),master=silenced[ch?.group||0]?0:masters[ch?.group||0]
-    return {peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,background:ch?.reduced||0,master}
+    return {reduction:ch?.guarded&&Date.now()-ch.lastLimit<1100?ch.attenuation:0,peak:ch?peakOf(ch)*master/100:0,db:ch?.db||0,background:ch?.reduced||0,master}
   }
   if(op==='all') return Object.fromEntries([...channels].map(([k,v])=>[k,v.state]))
   if(op==='stop') {release(id);return true}

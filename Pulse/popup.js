@@ -51,6 +51,11 @@ function clock(){
  clockJob=setTimeout(clock,1000)
 }
 function draw(){
+ const level=$('#levelToggle')
+ if(level){
+  level.setAttribute('aria-pressed',!!s.stable)
+  level.textContent=tr('Автовыравнивание','Auto leveling')+' · '+(s.stable?tr('Вкл','On'):tr('Выкл','Off'))
+ }
  drawPro()
  clock()
  $('#mono').classList.toggle('selected',!!s.mono)
@@ -457,7 +462,7 @@ async function init(){
  const all=await rpc('list')
  connected=!!all[tab.id];s=all[tab.id]||initial()
  document.addEventListener("visibilitychange",wave)
- translate();setup13();controls();soundPanel();settings();draw()
+ translate();listeningPresets();setup13();controls();soundPanel();settings();draw()
  const noMix=personal.hidden.includes('mix')
  $('[data-tab=mix]').hidden=noMix
  const start=siteView.panel||'mix'

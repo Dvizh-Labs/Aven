@@ -82,7 +82,7 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
  w.addEventListener('pagehide',()=>{
   abort.abort()
   w.clearTimeout(timer)
-  const playing=returning&&!v.paused&&!v.ended
+  const playing=(returning||(cfg.automatic&&!doc.hidden))&&!v.paused&&!v.ended
   if(!playing)v.pause()
   if(marker.parentNode)marker.replaceWith(v)
   else if(parent.isConnected)parent.append(v)
@@ -152,7 +152,7 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
   if(label)btn.textContent=label
   return btn
  }
- const jump=n=>{if(Number.isFinite(v.duration))v.currentTime=Math.min(v.duration,Math.max(0,v.currentTime+n))}
+ const jump=n=>{if(!b.classList.contains('stream')&&Number.isFinite(v.duration))v.currentTime=Math.min(v.duration,Math.max(0,v.currentTime+n))}
  const toggle=()=>v.paused?v.play().catch(()=>{}):v.pause()
  const mute=()=>{v.muted=!v.muted}
  const back=button(t('Назад','Back'),()=>jump(-cfg.step),'−'+cfg.step)
@@ -190,20 +190,132 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
   const cc=choice(t('Субтитры','Captions'),[[-1,t('Выкл','Off')],...tracks.map((x,i)=>[i,x.label||x.language||String(i+1)])],n=>tracks.forEach((x,i)=>x.mode=i===+n?'showing':'disabled'))
   cc.value=String(tracks.findIndex(x=>x.mode==='showing'))
  }
+ const rt=globalThis.chrome?.runtime
+ const ask=m=>rt?.id?rt.sendMessage(m).catch(()=>null):Promise.resolve(null)
+ const action=(text,fn)=>{
+  const btn=add('button',menu)
+  btn.textContent=text;btn.onclick=fn;btn.style.marginTop='6px'
+  return btn
+ }
+ const picture={normal:'none',cinema:'contrast(1.07) saturate(1.1)',game:'brightness(1.09) contrast(1.03)'}
+ const setPicture=key=>v.style.setProperty('filter',picture[key]||'none','important')
+ const preset=choice(t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]],setPicture)
+ preset.value=cfg.profile;setPicture(cfg.profile)
+ if(cfg.blur&&!cfg.gaming){
+  const canvas=add('canvas',b);canvas.width=64;canvas.height=36
+  canvas.style.cssText='position:fixed;inset:-10%;width:120%;height:120%;filter:blur(20px) brightness(.55);pointer-events:none'
+  b.prepend(canvas)
+  const ctx=canvas.getContext('2d',{alpha:false})
+  let lastPaint=-Infinity
+  function paint(){
+   if(!ctx||performance.now()-lastPaint<230)return
+   lastPaint=performance.now()
+   try{ctx.drawImage(v,0,0,64,36)}catch{}
+  }
+  v.addEventListener('timeupdate',paint,{signal:abort.signal});paint()
+ }
+ const bg={clear:'transparent',dark:'#000a',black:'#000'}[cfg.captionBg]
+ const color={white:'#fff',cyan:'#92eeff',gold:'#ffdf60'}[cfg.captionColor]
+ style.textContent+='video::cue{color:'+color+';background-color:'+bg+';font-size:'+cfg.captionSize+'%;text-shadow:0 1px 2px #000}'
+ // Restore the author's cue positions as soon as each cue leaves the screen.
+ const originals=new Map()
+ function positionCues(){
+  const active=new Set(tracks.flatMap(track=>Array.from(track.activeCues||[])))
+  for(const [cue,old] of originals)if(!active.has(cue)){Object.assign(cue,old);originals.delete(cue)}
+  for(const cue of active)if('snapToLines' in cue&&!originals.has(cue)){
+   originals.set(cue,{line:cue.line,snapToLines:cue.snapToLines})
+   cue.snapToLines=false;cue.line=cfg.captionPos
+  }
+ }
+ tracks.forEach(track=>track.addEventListener('cuechange',positionCues,{signal:abort.signal}))
+ positionCues()
+ abort.signal.addEventListener('abort',()=>{for(const [cue,old] of originals)Object.assign(cue,old)})
+ let priorWidth=0
+ function resize(){
+  const target=priorWidth||Math.min(w.screen.availWidth-32,Math.round(w.innerWidth*1.5))
+  priorWidth=priorWidth?0:w.innerWidth
+  w.resizeTo(target,Math.round(target*v.videoHeight/v.videoWidth)+w.outerHeight-w.innerHeight)
+ }
+ action(t('Изменить размер ×1,5 / назад','Resize ×1.5 / restore'),resize)
+ seek.onwheel=e=>{e.preventDefault();jump(e.deltaY>0?-cfg.step:cfg.step);wake()}
+ const tabs=action(t('Сменить видео','Switch video'),async event=>{
+  if(!event.isTrusted)return
+  const options=await ask({op:'alternatives'})
+  list.replaceChildren()
+  add('style',list).textContent='button{display:block;width:100%;padding:8px;margin:5px 0;background:#373943;border:none;border-radius:10px;color:white;font:13px system-ui;cursor:pointer;overflow-wrap:anywhere}'
+  if(!options?.length){list.textContent=t('На разрешённых сайтах нет других видео','No other videos on allowed sites');return}
+  for(const item of options){
+   const opt=add('button',list);opt.textContent=item.title
+   opt.onclick=async event=>{
+    if(!event.isTrusted)return
+    if(await ask({op:'selectVideo',id:item.id}))w.close()
+    else list.textContent=t('Открой видео на вкладке','Open the video in its tab')
+   }
+  }
+ })
+ const list=add('div',menu).attachShadow({mode:'closed'})
+ tabs.hidden=!rt?.id
+ if(rt?.id&&!chrome.extension?.inIncognitoContext)chrome.storage.local.get('pairedId').then(({pairedId})=>{
+  if(!pairedId)return
+  const mini=action('Mini Pulse',async()=>{
+   const send=vol=>rt.sendMessage(pairedId,{op:'miniPulse',vol}).catch(()=>null)
+   const state=await send()
+   if(!state||state.idle){mini.textContent=state?t('Включи Pulse на вкладке','Start Pulse on this tab'):t('Проверь ID в настройках','Check paired IDs');return}
+   mini.hidden=true
+   const label=add('p',menu);label.textContent='Pulse · '+state.vol+'%'
+   const range=slider(menu,'Pulse',state.max,1,n=>{label.textContent='Pulse · '+n+'%'})
+   range.min=1;range.value=state.vol
+   range.onchange=async event=>{
+    if(!event.isTrusted)return
+    const result=await send(+range.value)
+    if(!result?.vol){range.remove();label.remove();mini.hidden=false;return}
+    range.value=result.vol;label.textContent='Pulse · '+result.vol+'%'
+   }
+  })
+ })
+ const channel=location.pathname.match(/^\/([a-z0-9_]+)\/?$/i)?.[1]
+ if(channel&&/^(www\.)?twitch\.tv$/.test(location.hostname)){
+  const url='https://www.twitch.tv/embed/'+channel+'/chat?darkpopout&parent='+location.hostname
+  let chat
+  const chatBtn=action(t('Чат Twitch','Twitch chat'),()=>{
+   if(chat){chat.remove();chat=null;b.classList.remove('chat');chatBtn.textContent=t('Чат Twitch','Twitch chat');return}
+   chat=add('iframe',b);chat.src=url;chat.title='Twitch'
+   chat.style.cssText='position:fixed;right:0;top:0;width:min(45vw,340px);height:100%;border:0'
+   b.classList.add('chat');chatBtn.textContent=t('Скрыть чат','Hide chat');menu.hidden=true;wake()
+  })
+  action(t('Чат отдельно ↗','Pop out chat ↗'),()=>window.open('https://www.twitch.tv/popout/'+channel+'/chat','_blank','noopener,popup,width=390,height=640'))
+ }
+ style.textContent+='.chat video,.chat section,.chat header{width:calc(100% - min(45vw,340px))!important;box-sizing:border-box}.chat nav input,.chat output,.chat nav button:first-child,.chat nav button:nth-child(3){display:none}.chat nav{flex-wrap:wrap}aside{z-index:4}aside button{height:auto;min-height:34px;overflow-wrap:anywhere}.sleep,.sleep video{cursor:none!important} @media(max-width:290px){aside{max-height:calc(100vh - 46px)}nav button{padding:0 3px}header span{font-size:11px}}'
+ if(rt?.id&&cfg.smartPause){
+  const pauseOther=m=>{if(m.op==='otherVideo')v.pause()}
+  rt.onMessage.addListener(pauseOther)
+  abort.signal.addEventListener('abort',()=>rt.onMessage.removeListener(pauseOther))
+  doc.addEventListener('playing',e=>{if(e.target.localName==='video'&&!e.target.muted&&e.target.volume)v.pause()},{capture:true,signal:abort.signal})
+ }
+ let lastFrames=0,lastTime=0,fps='–'
+ const badge=add('strong',header);badge.textContent='● LIVE';badge.style.color='#ff8585';header.prepend(badge)
  const live=add('button',menu);live.textContent=t('К прямому эфиру','Go live')
  live.onclick=()=>{if(v.seekable.length)v.currentTime=v.seekable.end(v.seekable.length-1)}
  const stats=add('p',menu);stats.hidden=!cfg.stats
  const close=add('button',menu);close.textContent=t('Готово','Done');close.onclick=()=>{menu.hidden=true;wake()}
  const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
  function progress(){
-  const finite=Number.isFinite(v.duration)&&v.duration>0
+  const stream=!Number.isFinite(v.duration)||!!doc.querySelector('.ytp-live.ytp-live-active,.html5-video-player.ytp-live, [data-a-target="player-overlay-live-indicator"]')
+  const finite=!stream&&v.duration>0
+  b.classList.toggle('stream',stream)
+  badge.hidden=!stream
   seek.hidden=!finite
   back.hidden=next.hidden=!finite
   live.hidden=finite||!v.seekable.length
   speed.parentElement.hidden=!finite
   if(cfg.stats){
    const q=v.getVideoPlaybackQuality()
-   stats.textContent=v.videoWidth+' × '+v.videoHeight+' · '+q.droppedVideoFrames+' '+t('пропущено','dropped')
+   const now=performance.now()
+   if(now-lastTime>=1000){
+    if(lastTime)fps=Math.max(0,Math.round(1000*(q.totalVideoFrames-lastFrames)/(now-lastTime)))
+    lastFrames=q.totalVideoFrames;lastTime=now
+   }
+   stats.textContent=fps+' FPS · '+v.videoWidth+' × '+v.videoHeight+' · '+q.droppedVideoFrames+' '+t('пропущено','dropped')
   }
   if(finite)seek.value=1000*v.currentTime/v.duration
   clock.textContent=finite?(cfg.remaining?'−'+time(Math.max(0,v.duration-v.currentTime)):time(v.currentTime)+' / '+time(v.duration)):'LIVE'
@@ -222,10 +334,19 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
  for(const name of ['play','pause','volumechange','ratechange'])v.addEventListener(name,update,{signal:abort.signal})
  v.addEventListener('timeupdate',progress,{signal:abort.signal})
  w.onpointermove=wake;w.onpointerup=wake
- w.onclick=e=>{if(e.target===v){e.stopPropagation();if(!menu.hidden)menu.hidden=true;else toggle()}wake()}
+ let single
+ w.onclick=e=>{
+  if(e.target===v){
+   w.clearTimeout(single)
+   if(!menu.hidden)menu.hidden=true
+   else if(e.detail===2)resize()
+   else single=w.setTimeout(toggle,245)
+  }
+  wake()
+ }
  w.onkeydown=e=>{
   if(e.key==='Escape'&&!menu.hidden){menu.hidden=true;wake();return}
-  if(e.target?.tagName==='SELECT'||(e.target?.tagName==='BUTTON'&&e.key===' '))return
+  if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT'||(e.target?.tagName==='BUTTON'&&e.key===' '))return
   const change=n=>{v.volume=Math.max(0,Math.min(1,v.volume+n));v.muted=!v.volume}
   const fn=({' ':toggle,ArrowLeft:()=>jump(-cfg.step),ArrowRight:()=>jump(cfg.step),ArrowUp:()=>change(.05),ArrowDown:()=>change(-.05),KeyM:mute,Escape:()=>w.close()})[e.code==='KeyM'?'KeyM':e.key]
   if(fn){e.preventDefault();fn();wake()}

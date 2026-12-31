@@ -44,6 +44,11 @@ function monitor(){
    el.textContent=hot?tr('Перегруз','Clip'):tr('Пик','Peak')
    el.classList.toggle('hot',hot)
    el.title=tr('Пик на выходе. Уменьши громкость или усиление эквалайзера.','High output peak. Reduce volume or EQ gain.')
+   if(!hot&&stats?.reduction>=3){
+    el.hidden=false
+    el.textContent='−'+stats.reduction+' dB'
+    el.title=tr('Ограничитель срезает пики. Если звук стал плоским, снизь усиление.','Limiter reducing peaks. Lower gain if sound feels compressed.')
+   }
    monitor()
  },prefs.eco?500:150)
 }

@@ -59,6 +59,7 @@ async function run({op,id,patch}) {
  }
  if(op==='remoteVolume'){
    const current=all[id]
+   if(patch.expectedSite&&current?.site!==patch.expectedSite)throw Error('Source changed')
    if(!current)throw Error('Открой Pulse на этой вкладке.')
    current.vol=Math.max(1,clamp(patch.vol,maxFor(current.site)))
    await audio('set',id,{state:current})
@@ -179,4 +180,19 @@ if(chrome.runtime.setUninstallURL){
 }
 chrome.runtime.onMessage.addListener((msg,sender)=>{
  if(msg.aven==='settings'&&sender.id===chrome.runtime.id&&/^https:\/\/(aven-extensions\.ribbedchaff33\.chatgpt\.site\/|dvizh-labs\.github\.io\/Aven\/)/.test(sender.url||''))chrome.runtime.openOptionsPage()
+})
+
+// Never start capture remotely. Only an explicitly paired Glide can adjust its own tab.
+chrome.runtime.onMessageExternal.addListener((m,s,reply)=>{
+ if(m?.op!=='miniPulse'||!s.tab||s.tab.incognito||s.frameId!==0||!/^https?:/.test(s.url||''))return
+ ;(async()=>{
+  const {pairedId,prefs}=await chrome.storage.local.get(['pairedId','prefs'])
+  if(!pairedId||s.id!==pairedId)return
+  const id=s.tab.id,channel=(await send({op:'list'}))[id]
+  if(!channel||channel.privateMode||channel.site!==host(s.url))return {idle:true}
+  if(m.vol!==undefined&&!Number.isInteger(m.vol))return
+  const result=m.vol===undefined?channel:await send({op:'remoteVolume',id,patch:{vol:m.vol,expectedSite:channel.site}})
+  return {vol:result.vol,max:prefs?.max||defaults.max}
+ })().then(reply,()=>reply(null))
+ return true
 })

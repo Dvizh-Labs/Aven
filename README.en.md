@@ -6,8 +6,8 @@ Free extensions for desktop Chrome 116+. No ads or subscriptions.
 
 | Download | What it does |
 | --- | --- |
-| [Pulse 4.9.2](downloads/Pulse-4.9.2.zip?raw=true) | Mix audio across tabs, adjust the ten-band equalizer and boost dialogue. |
-| [Glide 1.5.0 · Test build](downloads/Glide-1.5.0.zip?raw=true) | Press Alt+G on a video tab to open a floating player. Use Alt+Shift+G for native picture-in-picture. |
+| [Pulse 5.0.0](downloads/Pulse-5.0.0.zip?raw=true) | Mix audio across tabs, adjust the ten-band equalizer and boost dialogue. |
+| [Glide 2.0.0 · Test build](downloads/Glide-2.0.0.zip?raw=true) | Press Alt+G on a video tab to open a floating player. Use Alt+Shift+G for native picture-in-picture. |
 
 ## Installation
 
@@ -16,3 +16,8 @@ Unzip the extension into a permanent folder. Enable **Developer mode** at `chrom
 Each extension works independently. Keep the source tab open while using Glide. Some embedded players may require opening the video on its original site.
 
 [Report an issue](https://github.com/Dvizh-Labs/Aven/issues/new)
+
+
+### Mini Pulse
+
+In both extensions, expand Mini Pulse at the bottom of Settings. Enter the other extension’s ID and save in each. Adjust Pulse on the video tab first, then open Glide → ••• → Mini Pulse. Clear the ID to disconnect. Auto PiP and smart pause are opt-in on permitted sites. Browser support varies. Twitch chat and cross-extension control need desktop testing.

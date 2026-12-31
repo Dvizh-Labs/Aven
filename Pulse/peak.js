@@ -6,6 +6,8 @@ class PulsePeak extends AudioWorkletProcessor {
    this.n=Math.round(sampleRate*.004)
    this.l=new Float32Array(this.n);this.r=new Float32Array(this.n)
    this.index=0;this.g=1;this.hold=0;this.goal=1
+   this.frames=0
+   this.low=1
    this.release=1-Math.exp(-1/(sampleRate*.085))
  }
  process([input],[out]){
@@ -25,8 +27,14 @@ class PulsePeak extends AudioWorkletProcessor {
      }
      const j=this.index,a=this.l[j],b=this.r[j]
      const gain=Math.min(this.g,.98/Math.max(.98,Math.abs(a),Math.abs(b)))
+     this.low=Math.min(this.low,gain)
      out[0][i]=a*gain;out[1][i]=b*gain
      this.l[j]=l[i];this.r[j]=r[i];this.index=(j+1)%this.n
+   }
+   this.frames+=l.length
+   if(this.frames>=sampleRate/4){
+     if(this.low<.8)this.port.postMessage(Math.round(-20*Math.log10(this.low)))
+     this.low=1;this.frames=0
    }
    return true
  }

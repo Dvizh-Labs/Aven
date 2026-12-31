@@ -34,10 +34,19 @@ function draw(){
  heading(t('Плеер','Player'))
  field('gaming',t('Игровой режим','Game mode'))
  field('compact',t('Компактная панель','Compact controls'))
+ field('autoPiP',t('Авто-PiP · сайты с кнопкой Glide, если разрешит браузер','Auto PiP · sites with Glide button, if allowed by browser'))
+ field('smartPause',t('Пауза при запуске другого видео на разрешённых сайтах','Pause on another video on allowed sites'))
+ field('blur',t('Размытый фон вне игрового режима','Blur background outside game mode'))
+ field('profile',t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]])
  field('restore',t('Вернуть при переходе на вкладку','Return when tab becomes visible'))
  field('step',t('Шаг перемотки, с','Seek step, s'),[5,10,15,30])
  field('width',t('Начальная ширина, px','Initial width, px'),[320,400,480,560,640,800])
  field('delay',t('Скрывать панель через, с','Hide after, s'),[1,1.5,2.2,3,5])
+ heading(t('Субтитры HTML5','HTML5 captions'))
+ field('captionSize',t('Размер, %','Size, %'),[75,100,125,150,175])
+ field('captionColor',t('Цвет','Color'),[['white',t('Белый','White')],['gold',t('Жёлтый','Yellow')],['cyan',t('Голубой','Cyan')]])
+ field('captionBg',t('Фон','Background'),[['dark',t('Тёмный','Dark')],['black',t('Чёрный','Black')],['clear',t('Прозрачный','Clear')]])
+ field('captionPos',t('Положение','Position'),[[85,t('Снизу','Bottom')],[65,t('Выше панели','Above controls')],[20,t('Сверху','Top')]])
  heading(t('Видимые элементы','Visible controls'))
  field('title',t('Название при наведении','Title on hover'))
  field('clock',t('Время','Time'))
@@ -96,13 +105,13 @@ function restorePanel(){
    if(f.size>512000)throw Error()
    const {app,schema,data}=JSON.parse(await f.text())
    if(app!=='Glide'||schema!==1||!data||typeof data.sites!=='object'||Array.isArray(data.sites))throw Error()
-   const allowed={width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
+   const allowed={profile:['normal','cinema','game'],captionSize:[75,100,125,150,175],captionColor:['white','gold','cyan'],captionPos:[85,65,20],captionBg:['dark','black','clear'],width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
    const valid=(k,v)=>allowed[k]?.includes(v)??(typeof defaults[k]==='boolean'&&typeof v==='boolean')
    const next={sites:{}}
-   for(const k of Object.keys(defaults)){if(!valid(k,data[k]))throw Error();next[k]=data[k]}
+   for(const k of Object.keys(defaults)){if(!Object.hasOwn(data,k)){next[k]=defaults[k];continue}if(!valid(k,data[k]))throw Error();next[k]=data[k]}
    for(const [domain,profile] of Object.entries(data.sites)){
     if(!/^[a-z0-9.-]+$/i.test(domain)||Object.hasOwn(Object.prototype,domain)||typeof profile!=='object'||Array.isArray(profile))throw Error()
-    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width'].includes(k)||!valid(k,v))throw Error()
+    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width','profile','autoPiP'].includes(k)||!valid(k,v))throw Error()
     next.sites[domain]=profile
    }
    if(!confirm(t('Заменить настройки Glide?','Replace Glide settings?')))return

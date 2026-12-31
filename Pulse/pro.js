@@ -215,3 +215,37 @@ function share49(isSite){
    }catch{msg.textContent=tr('Проверь код Pulse 4.9','Check the Pulse 4.9 code')}
  }
 }
+
+// Listening presets adjust tone, never playback level or the user's leveling switch.
+function listeningPresets(){
+ const list=[
+  ['G435 · '+tr('Речь','Voice'),[-2,-2,-1,-1,0,1,2,1,0,-1],32,0],
+  ['G435 · '+tr('Игра','Game'),[-2,-1,-1,0,0,1,2,1,0,0],10,12],
+  [tr('Кино · диалоги','Cinema · dialogue'),[-1,0,0,-2,-1,0,1,1,0,-1],55,38],
+  [tr('Кино · пространство','Cinema · surround'),[0,1,1,0,-1,0,0,1,1,0],18,70],
+  [tr('Нейтральный','Neutral'),[...presets.flat],0,0]
+ ]
+ const panel=document.createElement('details')
+ panel.style.cssText='padding:8px 4px;font-size:13px'
+ const title=document.createElement('summary')
+ title.textContent=tr('Наушники и кино','Headphones & cinema');title.style.cursor='pointer'
+ const note=document.createElement('small')
+ note.textContent=tr('Авторские настройки, без измерительной калибровки. Меняют EQ, диалоги и пространство.','Listening presets, not measured corrections. Adjusts EQ, dialogue and space.')
+ const row=document.createElement('div');row.className='row'
+ const select=document.createElement('select')
+ select.style.cssText='min-width:0;flex:1'
+ select.setAttribute('aria-label',title.textContent)
+ list.forEach(([name],i)=>select.add(new Option(name,i)))
+ const apply=button(tr('Применить','Apply'),async()=>{
+   const [,eq,dialog,space]=list[select.value]
+   await change({mode:'custom',amount:100,eq:[...eq],dialog,space})
+   if(connected)title.textContent=select.selectedOptions[0].textContent
+ })
+ row.append(select,apply)
+ panel.append(title,row,note)
+ $('#eq').prepend(panel)
+ const toggle=button('',()=>change({stable:!s.stable}))
+ toggle.id='levelToggle'
+ toggle.style.cssText='width:100%;margin:4px 0'
+ $('#sound').prepend(toggle)
+}

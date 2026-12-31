@@ -43,14 +43,17 @@ async function init(){
     $('#msg').textContent=t('Обнови вкладку с видео','Refresh the video tab')
    }catch{$('#msg').textContent=t('Проверь разрешения сайта','Check site permissions')}
   }
+  const note=document.createElement('p')
+  note.textContent=t('¹ Включи кнопку на видео и обнови вкладку. Запуск определяет браузер.','¹ Enable the video button and refresh the tab. Browser decides when to launch.')
+  el.append(note)
   const host=document.createElement('p');host.textContent=key;el.prepend(host)
-  for(const [k,label,options] of [['gaming',t('Игровой режим','Game mode'),[[true,t('Вкл','On')],[false,t('Выкл','Off')]]],['width',t('Ширина','Width'),[320,400,480,560,640,800].map(n=>[n,n+' px'])],['step',t('Шаг','Seek'),[5,10,15,30].map(n=>[n,n+' s'])]]){
+  for(const [k,label,options] of [['autoPiP',t('Авто-PiP¹','Auto PiP¹'),[[true,t('Вкл','On')],[false,t('Выкл','Off')]]],['profile',t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]]],['gaming',t('Игровой режим','Game mode'),[[true,t('Вкл','On')],[false,t('Выкл','Off')]]],['width',t('Ширина','Width'),[320,400,480,560,640,800].map(n=>[n,n+' px'])],['step',t('Шаг','Seek'),[5,10,15,30].map(n=>[n,n+' s'])]]){
    const input=document.createElement('select')
    input.add(new Option(t('Как в настройках','Default'),''))
    for(const [value,text] of options)input.add(new Option(text,String(value)))
    input.value=String(local[k]??'')
    input.onchange=async()=>{
-    if(!input.value)delete local[k];else local[k]=JSON.parse(input.value)
+    if(!input.value)delete local[k];else local[k]=k==='profile'?input.value:JSON.parse(input.value)
     if(Object.keys(local).length)sites[key]=local;else delete sites[key]
     await chrome.storage.local.set({sites})
    }
