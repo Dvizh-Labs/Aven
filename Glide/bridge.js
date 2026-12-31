@@ -29,9 +29,9 @@
    ;(async()=>{
     if(pulse){
      const {prefs={}}=await chrome.storage.local.get('prefs')
-     await chrome.storage.local.set({prefs:{...prefs,...(theme?{theme}:{eco:mode!=='normal'})}})
+     await chrome.storage.local.set({prefs:{...prefs,...(theme?{theme:mode}:{eco:mode!=='normal'})}})
      if(!theme)await send({op:'avenGame',patch:{active:mode==='game'}})
-    }else await chrome.storage.local.set(theme?{theme}:{gaming:mode==='game',eco:mode==='eco'})
+    }else await chrome.storage.local.set(theme?{theme:mode}:{gaming:mode==='game',eco:mode==='eco'})
    })().then(()=>reply(true),()=>reply(false))
    return true
   }

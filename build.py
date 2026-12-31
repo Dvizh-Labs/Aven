@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.3.0' if product=='Pulse' else '3.1.0'
+   manifest['version']='5.3.1' if product=='Pulse' else '3.1.1'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
