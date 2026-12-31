@@ -10,18 +10,18 @@
 
 | Расширение | Что умеет | Версия |
 | :--- | :--- | :--- |
-| <img src="Pulse/icon.png" width="32" alt=""> **[Pulse](Pulse/)** | Приглуши музыку в одной вкладке и сделай речь громче в другой. Для фильмов есть усиление диалогов, для игр — плавающий микшер. | [5.0.0 · ZIP](downloads/Pulse-5.0.0.zip?raw=true) |
-| <img src="Glide/128.png" width="32" alt=""> **[Glide](Glide/)** | Вынеси видео поверх других окон. Перематывай запись, меняй скорость и громкость прямо в мини-плеере. | [2.0.0 · ZIP](downloads/Glide-2.0.0.zip?raw=true) · тест |
+| <img src="Pulse/icon.png" width="32" alt=""> **[Pulse](Pulse/)** | Приглуши музыку в одной вкладке и сделай речь громче в другой. Для фильмов есть усиление диалогов, для игр — плавающий микшер. | [5.0.1 · ZIP](downloads/Pulse-5.0.1.zip?raw=true) |
+| <img src="Glide/128.png" width="32" alt=""> **[Glide](Glide/)** | Вынеси видео поверх других окон. Перематывай запись, меняй скорость и громкость прямо в мини-плеере. | [2.0.1 · ZIP](downloads/Glide-2.0.1.zip?raw=true) · тест |
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
-## Aven 2.0
+## [Aven Web 3.0](https://dvizh-labs.github.io/Aven/)
 
-[Playground](https://aven-extensions.ribbedchaff33.chatgpt.site/#playground) · [Update](https://aven-extensions.ribbedchaff33.chatgpt.site/#updates) · [Restore](https://aven-extensions.ribbedchaff33.chatgpt.site/#restore) · [Beta](https://aven-extensions.ribbedchaff33.chatgpt.site/#beta)
+[Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
 
-Сайт доступен владельцу. Сборки можно скачать из этого репозитория. Для проверки бета-версий отключи основную сборку и загрузи отдельную папку. Не заменяй ей основную версию.
+[Открыть Aven](https://dvizh-labs.github.io/Aven/). Сборки можно скачать из этого репозитория. Для проверки бета-версий отключи основную сборку и загрузи отдельную папку. Не заменяй ей основную версию.
 
-[Pulse Beta 5.1.0](downloads/Pulse-Beta-5.1.0.zip?raw=true) · [Glide Beta 2.1.0](downloads/Glide-Beta-2.1.0.zip?raw=true)
+[Pulse Beta 5.1.1](downloads/Pulse-Beta-5.1.1.zip?raw=true) · [Glide Beta 2.1.1](downloads/Glide-Beta-2.1.1.zip?raw=true)
 
 ## Установка
 

@@ -11,7 +11,7 @@ async function init(){
  $('#go').textContent=t('Открыть / вернуть','Open / return')+'   ·   Alt + G'
  $('#heading').textContent=t('Вкладки с видео','Video tabs')
  $('#hint').textContent=t('Видны текущая вкладка и разрешённые сайты. Выбор вкладки переключит фокус на неё.','Current tab and allowed sites only. Selecting a tab brings it into focus.')
- $('#aven').onclick=()=>chrome.tabs.create({url:'https://aven-extensions.ribbedchaff33.chatgpt.site/#updates'})
+ $('#aven').onclick=()=>chrome.tabs.create({url:'https://dvizh-labs.github.io/Aven/#updates'})
  async function run(id,native=false){
   try{
    if(id!==tab.id){await chrome.runtime.sendMessage({op:'switch',id});return}

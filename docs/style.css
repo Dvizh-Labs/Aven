@@ -104,3 +104,25 @@ main>*{animation:arrive .36s ease-out both}
 article ol{list-style:none;padding:0}#copy{margin-bottom:16px}
 @media(min-width:851px){.hero svg{width:57%}.hero h1{font-size:clamp(48px,5.4vw,76px)}}
 @media(max-width:480px){h1,.page h1{overflow-wrap:anywhere}.page h1{font-size:clamp(29px,8.4vw,38px)}article .actions{gap:6px}.card,article{min-width:0}.screen input{min-width:0}nav a{font-size:14px}}
+.light summary,.light article a:not(.btn){color:#39316c}
+summary:hover{opacity:.8}
+article .actions{margin-top:18px}
+article+article{margin-top:22px}
+.milestone{display:grid;grid-template-columns:25% 1fr;align-items:baseline;gap:10px;border-top:1px solid #85889a33;padding:10px 0}
+.milestone:first-of-type{margin-top:20px}
+.milestone strong{font-size:14px;color:#b7b4ff}
+.light .milestone strong{color:#5244a2}
+.update.fresh:before{content:"";background:#977bff;width:8px;height:8px;border-radius:50%}
+article ol{list-style:decimal;padding-left:22px}
+.mobile{display:none}
+footer.wrap{flex-wrap:wrap}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #9481ff;outline-offset:3px}
+@media(max-width:650px){
+ nav{gap:7px;justify-content:space-between;flex-wrap:wrap}
+ nav a{font-size:clamp(12px,3.65vw,15px)}
+ .milestone{display:block}
+ .mobile{display:block;padding:17px;background:#8474ff16;border-radius:20px;font-size:14px}
+ .mobile button{display:block;margin-top:12px;overflow-wrap:anywhere}
+ footer.wrap span{width:100%}
+ article h2{font-size:26px}
+}

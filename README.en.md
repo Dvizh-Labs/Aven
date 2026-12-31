@@ -1,13 +1,13 @@
 ![Aven by Dvizh Labs](assets/aven.svg)
 
-[Русский](README.md) · [Pulse](Pulse/) · [Glide](Glide/)
+[Aven Web](https://dvizh-labs.github.io/Aven/) · [Русский](README.md) · [Pulse](Pulse/) · [Glide](Glide/)
 
 Free extensions for desktop Chrome 116+. No ads or subscriptions.
 
 | Download | What it does |
 | --- | --- |
-| [Pulse 5.0.0](downloads/Pulse-5.0.0.zip?raw=true) | Mix audio across tabs, adjust the ten-band equalizer and boost dialogue. |
-| [Glide 2.0.0 · Test build](downloads/Glide-2.0.0.zip?raw=true) | Press Alt+G on a video tab to open a floating player. Use Alt+Shift+G for native picture-in-picture. |
+| [Pulse 5.0.1](downloads/Pulse-5.0.1.zip?raw=true) | Mix audio across tabs, adjust the ten-band equalizer and boost dialogue. |
+| [Glide 2.0.1 · Test build](downloads/Glide-2.0.1.zip?raw=true) | Press Alt+G on a video tab to open a floating player. Use Alt+Shift+G for native picture-in-picture. |
 
 ## Installation
 

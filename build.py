@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=base.copy()
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.1.0' if product=='Pulse' else '2.1.0'
+   manifest['version']='5.1.1' if product=='Pulse' else '2.1.1'
    manifest['version_name']=manifest['version']+' Beta'
    manifest.pop('commands',None)
   folder=product+('-Beta' if beta else '')
@@ -50,3 +50,9 @@ document.querySelector('#num').addEventListener('keydown',event=>{
   target.write_bytes(path.read_bytes())
   catalog[folder.lower()]=dict(version=manifest['version'],file=name,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
 Path('docs/releases.js').write_text('const builds='+json.dumps(catalog,indent=2)+';\n')
+
+# Keep both root publication and the standalone docs directory usable.
+web=Path('docs/index.html').read_text()
+for ref in ('style.css','a.svg','app.js','releases.js'):
+ web=web.replace('"'+ref,'"docs/'+ref)
+Path('index.html').write_text(web)
