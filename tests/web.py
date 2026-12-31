@@ -24,14 +24,14 @@ with sync_playwright() as p:
   t.set_viewport_size(dict(width=width,height=860))
   for lang in ['ru','en']:
    if t.evaluate('document.documentElement.lang')!=lang:t.click('#lang')
-   for route in ['home','pulse','glide','playground','install','updates','restore','beta','hub','help','labs','changes']:
+   for route in ['home','pulse','glide','playground','install','updates','stable','restore','beta','hub','help','labs','changes']:
     t.evaluate('route=>location.hash=route',route)
     t.wait_for_function("() => document.documentElement.lang && document.querySelector('main h1') && !document.querySelector('main h1').textContent.includes('undefined')")
     t.wait_for_timeout(65)
     assert t.evaluate('document.body.scrollWidth<=innerWidth'),(width,lang,route)
     assert not errors,errors
    t.click('#theme')
- print('12 routes, two languages, desktop/mobile OK',flush=True)
+ print('13 routes, two languages, desktop/mobile OK',flush=True)
  t.click('#lang')
  t.click('a.update')
  t.wait_for_selector('#state-glide')

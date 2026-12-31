@@ -126,3 +126,80 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #94
  footer.wrap span{width:100%}
  article h2{font-size:26px}
 }
+/* Aven 4 */
+.hero{padding:44px 0 40px}
+.hero h1{font-size:clamp(44px,5.1vw,68px);margin:12px 0 16px}
+.hero svg{width:55%}
+.hero p{font-size:17px;max-width:430px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.art{height:300px}
+.mixer,.screen{background:#12111bec;border:1px solid #ffffff33;box-shadow:0 16px 50px #0005}
+.mixer{width:min(370px,90%);padding:17px 21px 14px;border-radius:22px}
+.mixer .row{justify-content:space-between}
+.mixer output{font-size:21px;font-weight:600}
+.mixer .bars{height:65px}
+.mixer input{margin:4px 0 8px}
+.art button,.light .art button{background:#ffffff12;border:1px solid #ffffff12;font-size:13px;line-height:1.2;color:white;padding:8px 12px;white-space:nowrap}
+.art button:hover{background:#ffffff26}
+.art button[aria-pressed=true]{background:#d6caff;color:#171421}
+.chips,.sound-actions,.endnote,.connected,.remember{display:flex;align-items:center;justify-content:center;gap:6px}
+.chips{margin-top:6px}
+.chips button{flex:1}
+.sound-actions{margin-top:12px;justify-content:space-between}
+.sound-actions #tone{background:#edeaff;color:#1a1724;padding:10px 17px}
+.sound-actions #local{background:none;border:none;color:#dbd4ef}
+.watch{width:min(360px,89%);display:grid;grid-template-rows:198px auto;align-items:center;gap:8px}
+.watch .screen{width:100%;height:100%;margin:auto;aspect-ratio:auto;transition:width .2s,height .2s}
+.watch.mini .screen{width:70%;height:70%}
+.screen video{cursor:pointer}
+.screen .film{filter:saturate(1.4) contrast(1.15)}
+.screen button,.light .screen button{padding:2px;background:none;border:none;flex:none}
+.screen input{min-width:0}
+.watch .chips{justify-self:center;width:min(100%,275px)}
+.watch .chips button{background:#171620ad}
+.watch .chips [aria-pressed=true]{background:#a0edd3;color:#131f19}
+.info [role=status],.message,.review p,.folder,.folder button{overflow-wrap:anywhere}
+.endnote{margin-top:26px;flex-wrap:wrap}
+.channels{margin-bottom:22px}
+.channels #scan{margin-left:auto}
+.connected{flex-wrap:wrap;justify-content:flex-start}
+.connected i{width:8px;height:8px;border-radius:50%;background:#52cba5}
+.mini-help details{margin:0;border:none;padding:0}
+.folder .remember{justify-content:flex-start;margin:12px 0 0;font-size:14px;gap:12px}
+.remember label{cursor:pointer}
+.remember button{font-size:13px;padding:5px 10px}
+.folder .message:not(:empty),.folder progress,.review button,.copy:not([hidden]),#apply-all{display:block;margin-top:16px}
+.folder progress{accent-color:#9083f1;width:100%}
+.update-card .manual a{padding:0;border:none;font-size:14px;color:inherit;background:transparent;text-decoration:underline;text-underline-offset:4px}
+.update-card .status,.folder .message{font-size:15px}
+#apply-all{margin:24px auto}
+.after h2{font-size:23px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.hero p{max-width:320px}}
+@media(max-width:650px){
+ .hero{padding:26px 0}.hero svg{position:absolute;width:52%;top:0;right:-3%;opacity:.25}
+ .hero h1{font-size:clamp(36px,10vw,54px)}
+ .hero p{font-size:15px}
+ .art{height:266px}
+ .mixer{padding:13px}
+ .art .chips button,.light .art .chips button{font-size:12px;padding:8px 5px}
+ .sound-actions button,.sound-actions #tone,.light .sound-actions button{padding:9px;font-size:12px}
+ .watch{grid-template-rows:170px auto}
+ .watch.mini .screen{width:82%;height:78%}
+ .channels #scan{margin-left:0}
+ .bars{gap:2px}
+ .info{padding:18px}
+ .btn,button{padding:10px 13px}
+ .update-card h2{font-size:24px}
+}
+.light .art .chips button{color:#fff;background:#ffffff16}
+.light .watch .chips button{background:#171620bd}
+.light .mixer .chips button[aria-pressed=true]{background:#d6caff;color:#171421}
+.light .watch .chips button[aria-pressed=true]{background:#a0edd3;color:#131f19}
+.light .folder button.primary,.light button#apply-all{background:#191b20;color:#fff}
+.light .update-card .manual .btn.primary{background:none;color:#464298}
+.art .chips button:hover{box-shadow:inset 0 0 0 1px #ffffff80}
+.folder .review button.primary{margin-bottom:4px}
+a.copy{font-size:14px}
+@media(prefers-reduced-motion:no-preference){.hero svg{transition:transform .35s ease-out}.bars i{transition:height .065s linear}}
+#play:before,#tone:before{content:"";width:11px;height:13px;background:currentColor;clip-path:polygon(10% 2%,100% 50%,10% 98%);flex:none}
+#play.playing:before,#tone.playing:before{clip-path:polygon(5% 0,37% 0,37% 100%,63% 100%,63% 0,95% 0,95% 100%,5% 100%)}

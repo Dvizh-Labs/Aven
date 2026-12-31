@@ -15,7 +15,7 @@
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
-## [Aven Web 3.0](https://dvizh-labs.github.io/Aven/)
+## [Aven Web 4.0](https://dvizh-labs.github.io/Aven/)
 
 [Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
 
@@ -24,6 +24,10 @@
 [Pulse Beta 5.1.1](downloads/Pulse-Beta-5.1.1.zip?raw=true) · [Glide Beta 2.2.0](downloads/Glide-Beta-2.2.0.zip?raw=true)
 
 [Сравнить три стиля Glide Beta в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
+
+## Обновление без ручной распаковки
+
+В [Aven Update](https://dvizh-labs.github.io/Aven/#updates) открой нужный канал, выбери папку с manifest.json и подтверди замену после проверки. Для двух подключённых папок доступно общее обновление. Перезагрузи расширения в chrome://extensions. Если браузер запрещает запись, скачай ZIP вручную.
 
 ## Установка
 

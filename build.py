@@ -76,6 +76,21 @@ Path('docs/releases.js').write_text('const builds='+json.dumps(catalog,indent=2)
 
 # Keep both root publication and the standalone docs directory usable.
 web=Path('docs/index.html').read_text()
-for ref in ('style.css','a.svg','app.js','releases.js'):
+for ref in ('style.css','a.svg','app.js','releases.js','ranges.js','updater.js'):
  web=web.replace('"'+ref,'"docs/'+ref)
 Path('index.html').write_text(web)
+
+# Byte ranges in deterministic, flat ZIPs. The updater authenticates the whole ZIP before unpacking.
+import struct
+ranges={}
+for key,release in catalog.items():
+ path=Path('downloads')/release['file']
+ raw=path.read_bytes()
+ ranges[key]={}
+ with ZipFile(path) as archive:
+  for info in archive.infolist():
+   folder,name=info.filename.split('/',1)
+   assert '/' not in name and info.compress_type==ZIP_DEFLATED
+   length,extra=struct.unpack_from('<HH',raw,info.header_offset+26)
+   ranges[key][name]=[info.header_offset+30+length+extra,info.compress_size,info.file_size]
+Path('docs/ranges.js').write_text('const ranges='+json.dumps(ranges,separators=(',',':'))+';\n')

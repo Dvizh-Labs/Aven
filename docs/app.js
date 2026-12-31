@@ -27,24 +27,37 @@ const page=(title,text)=>'<div class="page"><h1>'+title+'</h1><p>'+text+'</p></d
 const desc=id=>id==='pulse'?t('Меняй громкость каждой вкладки, выделяй речь и выравнивай звук во время игры.','Mix audio across tabs, bring out dialogue and level sound while you play.'):t('Смотри видео поверх игры или документа и управляй просмотром в мини-плеере.','Keep a video above your game or document with controls in the mini player.')
 const change=id=>id==='pulse'?t('Профили наушников G435 и кино, переключатель выравнивания и индикатор ограничения пиков.','G435 and cinema profiles, a leveling switch and a peak reduction indicator.'):t('Переключение видео, профили изображения, субтитры HTML5 и Mini Pulse. Авто-PiP по умолчанию выключен.','Video switching, picture profiles, HTML5 captions and Mini Pulse. Auto PiP is off by default.')
 const experiments=id=>id==='pulse'?t('В поле громкости нажми ↑ или ↓ для шага в 1%. С Shift шаг составит 10%.','Use ↑ or ↓ in the volume field for 1% steps. Hold Shift for 10%.'):t('Три стиля плеера и компактное окно. Выбери «Настройки сайта → Стиль Glide». Исправлен запуск фонового процесса.','Three player styles and a compact popup. Open Site settings → Glide style. Fixed background worker startup.')
+const launchIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg>'
 function card(id,full=false){
- const sound=id==='pulse'
- const demos=sound?'<div class="panel"><div class="row">'+t('Громкость вкладки','Tab volume')+'<output>125%</output></div><div class="bars">'+Array.from({length:48},()=>'<i></i>').join('')+'</div><input aria-label="Pulse" id="gain" type="range" max="300" value="125"></div>':'<div class="screen"><video aria-label="Glide" preload="metadata" playsinline loop muted poster="'+assets+'dusk.webp" src="'+assets+'dusk.webm"></video><div class="row"><button id="play" aria-label="'+t('Пуск или пауза','Play or pause')+'">▶</button><input type="range" value="0" max="1000" aria-label="'+t('Перемотка','Seek')+'" id="pos"><time>0:00</time><button aria-label="Picture in Picture" title="Picture in Picture" id="pip">⛶</button></div></div>'
- return '<section class="card"><div class="art '+id+'">'+demos+'<span class="demo">'+t('Демо','Demo')+'</span></div><div class="info"><div class="row"><h2>'+name(id)+'</h2><small>v'+builds[id].version+'</small></div><p>'+desc(id)+'</p><div class="actions">'+(full?(sound?'<button id="tone" class="primary">'+t('Проверить звук','Test sound')+'</button>':'<button class="primary" id="float">Picture in Picture</button>')+link(id):link(id)+btn(id,t('Подробнее','Explore')))+'</div><span role="status" id="note-'+id+'"></span></div></section>'
+ const pulse=id==='pulse'
+ const audio='<div class="mixer"><div class="row"><strong>'+t('Громкость','Volume')+'</strong><output>100%</output></div><div class="bars">'+Array.from({length:54},()=>'<i></i>').join('')+'</div><input type="range" aria-label="Pulse" id="gain" min="0" max="300" value="100"><div class="chips">'+[t('Оригинал','Original'),t('Бас','Bass'),t('Речь','Voice'),t('Ночь','Night')].map((v,i)=>'<button data-eq="'+i+'" aria-pressed="'+(i===0)+'">'+v+'</button>').join('')+'</div><div class="sound-actions"><button id="tone">'+t('Послушать','Listen')+'</button><button id="local">'+t('Свой файл','Local file')+' ＋</button><input type="file" accept="audio/*" hidden id="audiofile"></div></div>'
+ const video='<div class="watch"><div class="screen"><video aria-label="Glide" preload="metadata" playsinline loop muted poster="'+assets+'dusk.webp" src="'+assets+'dusk.webm"></video><div class="row"><button id="play" aria-label="'+t('Пуск или пауза','Play or pause')+'"></button><input type="range" value="0" max="1000" aria-label="'+t('Перемотка','Seek')+'" id="pos"><time>0:00</time><button aria-label="Picture in Picture" title="Picture in Picture" id="pip">'+launchIcon+'</button></div></div><div class="chips"><button id="speed">1×</button><button id="cinema" aria-pressed="false">'+t('Кино','Cinema')+'</button><button id="size">'+t('Мини','Mini')+'</button></div></div>'
+ return '<section class="card"><div class="art '+id+'">'+(pulse?audio:video)+'</div><div class="info"><div class="row"><h2>'+name(id)+'</h2><small>v'+builds[id].version+'</small></div><p>'+desc(id)+'</p><div class="actions">'+link(id)+(full?btn('install',t('Как установить','How to install')):btn(id,t('Подробнее','Explore')))+'</div><span role="status" id="note-'+id+'"></span></div></section>'
 }
+
 function install(){
  return page(t('Установка','Installation'),t('Chrome 116 или новее на компьютере. Каждое расширение работает самостоятельно.','Desktop Chrome 116 or later. Both extensions work independently.'))+
  '<aside class="mobile">'+t('Устанавливай расширения на компьютере. Сохрани ссылку, чтобы продолжить позже.','Install on a computer. Save the link to continue later.')+' <button id="send">'+t('Скопировать ссылку','Copy link')+'</button></aside><article><h2>'+t('Выбери расширение','Choose your extension')+'</h2><p>'+t('Распакуй ZIP в постоянную папку. Если расширение уже установлено, открой Aven Update.','Extract the ZIP into a permanent folder. Already installed? Go to Aven Update.')+'</p><div class="actions">'+link('pulse','Pulse')+link('glide','Glide')+btn('updates','Aven Update')+'</div></article><article><h2>'+t('Добавь в браузер','Add to browser')+'</h2><ol><li>'+t('Вставь в адресную строку','Paste into your address bar')+' <code>chrome://extensions</code></li><li>'+t('Включи режим разработчика и нажми «Загрузить распакованное расширение».','Enable Developer mode and click Load unpacked.')+'</li><li>'+t('Выбери папку с manifest.json и закрепи значок. Обнови вкладки с видео.','Choose the folder with manifest.json, pin the icon and refresh your video tabs.')+'</li></ol><button id="copy">'+t('Копировать адрес','Copy address')+'</button></article>'
 }
 const read=id=>document.documentElement.getAttribute('data-'+(id.endsWith('-beta')?'beta':'aven')+'-'+id.split('-')[0])
 function connect(){
- const both=ids.every(id=>valid(read(id))&&compare(read(id),id==='glide'?'1.5.0':'4.9.2')>=0)
- return '<h2>Aven Connect</h2><p>'+ (both?t('Pulse и Glide обнаружены вместе. В настройках сохранится дата этой проверки.','Pulse and Glide found together. Settings will show the date of this check.'):t('Открой страницу с обоими расширениями. Они запомнят версию друг друга и дату проверки.','Visit with both extensions enabled to remember each other’s version and detection date.'))+'</p><div class="actions">'+ids.map(id=>valid(read(id))&&compare(read(id),id==='glide'?'1.5.0':'4.9.2')>=0?'<button data-settings="'+id+'">'+name(id)+' '+read(id)+' · '+t('Настройки','Settings')+'</button>':btn(id,name(id)+' · '+(valid(read(id))?t('Обнови для Connect','Update for Connect'):t('Не обнаружено','Not detected')))).join('')+'</div>'
+ const channels=Object.keys(builds).filter(id=>valid(read(id)))
+ const rows=ids.flatMap(product=>{
+  const list=channels.filter(id=>id.startsWith(product))
+  if(!list.length)return [btn(product,name(product)+' · '+t('Не обнаружено','Not detected'))]
+  return list.map(id=>{
+   const beta=id.endsWith('-beta'),version=read(id),text=name(id)+(beta?' Beta ':' ')+version
+   const update=compare(version,builds[id].version)<0
+   return '<div class="connected"><button data-'+(beta?'beta-':'')+'settings="'+product+'"><i></i>'+text+' · '+t('Настройки','Settings')+'</button>'+(update?btn(beta?'beta':'stable',t('Обновить','Update')):'')+'</div>'
+  })
+ })
+ return '<h2>Aven Connect</h2><p>'+(channels.length?t('Обнаружены в текущем профиле браузера.','Detected in this browser profile.'):t('Включи расширения, разреши доступ к сайту Aven и обнови страницу.','Enable the extensions, allow access to Aven and refresh.'))+'</p><div class="actions">'+rows.join('')+'</div>'
 }
 function updateCard(id){
- const r=builds[id]
- return '<article><div class="row"><h2>'+name(id)+'</h2><small>'+r.version+'</small></div><div role="status" class="status" id="state-'+id+'"></div><p>'+(id.endsWith('-beta')?experiments(id.split('-')[0]):change(id))+'</p><div class="actions" id="download-'+id+'"></div><details><summary>'+t('Выбрать manifest.json','Choose manifest.json')+'</summary><p>'+t('Из папки установленного расширения. Файл остаётся на устройстве.','From your extension folder. The file stays local.')+'</p><input aria-label="'+id+' manifest.json" type="file" accept=".json" data-app="'+id+'"></details>'+verifyZip(id)+rollback(id)+'</article>'
+ const r=builds[id],beta=id.endsWith('-beta')
+ return '<article class="update-card"><div class="row"><h2>'+name(id)+(beta?' Beta':'')+'</h2><small>v'+r.version+'</small></div><div role="status" class="status" id="state-'+id+'"></div>'+FolderUpdates.card(id)+'<div class="actions manual" id="download-'+id+'"></div><details><summary>'+t('Другие способы и версии','Other options and versions')+'</summary><p>'+(beta?experiments(id.split('-')[0]):change(id))+'</p><label>'+t('Проверить версию через manifest.json','Check version via manifest.json')+'<input aria-label="'+id+' manifest.json" type="file" accept=".json" data-app="'+id+'"></label>'+verifyZip(id)+rollback(id)+'</details></article>'
 }
+
 function check(id,v){
  const el=$('#state-'+id)
  if(!el)return
@@ -53,73 +66,155 @@ function check(id,v){
  $('#download-'+id).innerHTML=c>0?'':link(id,c===null?t('Скачать ZIP','Download ZIP'):c===0?t('Скачать повторно','Download again'):t('Скачать обновление','Download update'))
 }
 function detect(){
+ if(location.hash==='#updates'&&!FolderUpdates.busy()){
+  for(const id of ids){
+   const box=$('[data-folder^="'+id+'"]')
+   const expected=valid(read(id+'-beta'))&&!valid(read(id))?id+'-beta':id
+   if(box&&box.dataset.folder!==expected&&!$('.folder .message:not(:empty)')){render();return}
+  }
+ }
  for(const id of Object.keys(builds))check(id,read(id))
  if($('#peer'))$('#peer').innerHTML=connect()
- const anyUpdate=ids.some(id=>valid(read(id))&&compare(read(id),builds[id].version)<0)
+ const anyUpdate=Object.keys(builds).some(id=>valid(read(id))&&compare(read(id),builds[id].version)<0)
  $('.update')?.classList.toggle('fresh',anyUpdate)
 }
 function updatePage(beta){
- const intro=beta?t('Отдельные тестовые сборки. Отключи основную версию и установи Beta из отдельной папки. Горячие клавиши назначаются вручную.','Separate test builds. Disable stable first, then load Beta from a separate folder. Assign shortcuts manually.'):t('Проверь установленные версии. Для старых сборок можно выбрать manifest.json вручную.','Check your extensions. For older builds choose manifest.json manually.')
- return page(beta?'Aven Beta':'Aven Update',intro)+'<div class="actions">'+(beta?'<a class="btn primary" href="'+assets+'glide-lab/">'+t('Сравнить три стиля Glide','Compare Glide styles')+'</a>':'')+btn(beta?'updates':'beta',beta?'Aven Update':'Aven Beta')+btn('restore','Aven Restore')+btn('help',t('Помощь','Help'))+'<button id="scan">'+t('Обновить данные','Refresh')+'</button></div><div class="grid">'+ids.map(id=>updateCard(id+(beta?'-beta':''))).join('')+'</div><article><h2>'+t('Как обновить','Apply the update')+'</h2><p>'+t('Распакуй ZIP. Замени файлы в прежней папке, сохрани путь к manifest.json. Открой chrome://extensions и нажми круглую стрелку на карточке. Обнови эту страницу.','Extract the ZIP. Replace files in the same folder, keeping the path to manifest.json. Open chrome://extensions, click Reload on the extension and refresh this page.')+'</p>'+btn('install',t('Первая установка','First install'))+'</article><article id="peer"></article><article><h2>'+t('Основная версия и Beta','Stable and Beta')+'</h2><p>'+t('Основная сборка подходит для повседневного использования. Beta ставится отдельно, без назначенных горячих клавиш. Отключи вторую копию на время проверки.','Use the main build for daily use. Beta installs separately without default shortcuts. Disable the other copy during testing.')+'</p>'+ids.map(id=>'<p><b>'+name(id)+'</b>　'+builds[id].version+' → '+builds[id+'-beta'].version+' Beta<br>'+experiments(id)+'</p>').join('')+'</article>'
+ const auto=location.hash==='#updates'
+ const intro=t('Выбери папку с manifest.json. Проверь список изменений и подтверди замену. Папка и файлы остаются на компьютере.','Choose the folder with manifest.json. Review changes and confirm. Your folder and files stay local.')
+ const shown=ids.map(id=>id+(beta||auto&&valid(read(id+'-beta'))&&!valid(read(id))?'-beta':''))
+ const choices=[['updates',t('Мои сборки','My builds')],['stable','Stable'],['beta','Beta']]
+ return page(beta?'Aven Beta':t('Обновления','Updates'),intro)+
+ '<div class="actions channels">'+choices.map(([id,title])=>btn(id,title,location.hash==='#'+id?'btn primary':'btn')).join('')+'<button id="scan">'+t('Проверить снова','Refresh')+'</button></div>'+
+ '<div class="grid" id="builds">'+shown.map(updateCard).join('')+'</div><button class="primary" id="apply-all" hidden>'+t('Обновить обе выбранные папки','Update both selected folders')+'</button>'+
+ '<article class="after"><h2>'+t('После замены файлов','After replacing files')+'</h2><p>'+t('Открой chrome://extensions и нажми ↻ на карточке расширения. Обнови вкладку с видео. Копия прежних файлов сохраняется в этом браузере до следующей записи. Для переноса настроек используй Restore.','Go to chrome://extensions and click ↻ on the extension. Refresh video tabs. The previous files are backed up in this browser until the next update. Use Restore to transfer settings.')+'</p><div class="actions"><button id="copy">'+t('Копировать адрес','Copy address')+'</button>'+btn('restore','Restore')+btn('install',t('Первая установка','First install'))+'</div></article>'+
+ (beta?'<article><h2>'+t('Что попробовать','Try the beta')+'</h2><p>'+t('Отключи основную версию, распакуй Beta в отдельную папку. Назначь горячие клавиши вручную.','Disable the main version and extract Beta into a separate folder. Set shortcuts manually.')+'</p>'+ids.map(id=>'<p><b>'+name(id)+'</b>　'+experiments(id)+'</p>').join('')+'<a class="btn" href="'+assets+'glide-lab/">'+t('Сравнить стили Glide','Compare Glide styles')+'</a></article>':'')
 }
+
 function restore(){
  return page('Aven Restore',t('Настройки хранятся на устройстве. Экспортируй их в JSON перед сменой компьютера или переходом в Beta.','Your settings stay on your device. Export JSON before moving computers or trying Beta.'))+'<article id="peer"></article><article><h2>'+t('Перенос настроек','Move settings')+'</h2><p>'+t('Нажми кнопку настроек выше или открой параметры расширения через правый клик по его значку. Выбери «Экспорт», затем «Импорт» на новом устройстве. В обоих расширениях можно отменить импорт. Копия может содержать домены профилей.','Open settings above or right-click the extension icon. Choose Export and then Import on the new device. Both extensions support undo. Backups can include profile domains.')+'</p><label>'+t('Проверить структуру копии локально','Check backup format locally')+'<br><input id="backup" type="file" accept=".json"></label><p id="backup-result" role="status"></p></article>'
 }
 function home(){
- return '<div class="hero"><div class="tag">Aven　/　'+t('Расширения для Chrome','Chrome extensions')+'</div><h1>'+t('Звук и видео<br>под контролем','Your sound.<br>Your screen.')+'</h1><p>'+t('Настраивай звук во вкладках и смотри видео поверх игры. Бесплатно, без рекламы и подписок.','Tune each tab and keep video above your game. Free, with no ads or subscriptions.')+'</p><div class="actions">'+btn('playground',t('Попробовать','Try the demos'),'btn primary')+btn('install',t('Установка','Install'))+'</div>'+ribbon()+'</div><div class="grid">'+ids.map(id=>card(id)).join('')+'</div><article id="peer"></article><div class="grid">'+[['restore','Restore',t('Перенос настроек','Move your preferences')],['beta','Beta',t('Тестовые сборки','Experimental builds')]].map(([id,title,body])=>'<article><h2>Aven '+title+'</h2><p>'+body+'</p>'+btn(id,t('Открыть','Open'))+'</article>').join('')+'</div>'
+ return '<div class="hero"><div class="tag">'+t('Бесплатные расширения для Chrome','Free Chrome extensions')+'</div><h1>'+t('Звук и видео<br>под контролем','Your sound.<br>Your screen.')+'</h1><p>'+t('Послушай разницу в Pulse или вынеси видео в мини-окно Glide. Попробуй прямо здесь.','Hear what Pulse can do or pop out a video with Glide. Try both right here.')+'</p>'+ribbon()+'</div><div class="grid demos">'+ids.map(id=>card(id)).join('')+'</div><div class="endnote">'+btn('install',t('Как установить расширения','Installation guide'))+btn('hub',t('Мои расширения','My extensions'))+'</div>'
 }
 function product(id){
- return page(name(id),desc(id))+'<div class="grid">'+card(id,true)+'<article><h2>'+t('Как пользоваться','Getting started')+'</h2><p>'+(id==='pulse'?t('Нажми Pulse на вкладке с аудио и измени громкость. Для речи попробуй усиление диалогов. Здесь ползунок управляет только коротким тестовым тоном.','Click Pulse on an audio tab and move the slider. Try dialogue boost for speech. This demo controls a short test tone only.'):t('Нажми Alt + G на вкладке с видео. В меню Glide включи кнопку над роликом и обнови страницу. Крестик ставит видео на паузу, стрелка возвращает во вкладку. Для стандартного PiP нажми Alt + Shift + G.','Press Alt + G on a video tab. Enable the overlay in Glide and reload the tab. Close pauses video, the return button keeps playing. Alt + Shift + G opens native PiP.'))+'</p><p>'+change(id)+'</p>'+btn('install',t('Установка','Install'))+'</article></div>'
+ return page(name(id),desc(id))+'<div class="grid">'+card(id,true)+'<article><h2>'+t('Как пользоваться','Getting started')+'</h2><p>'+(id==='pulse'?t('Нажми Pulse на вкладке с аудио и измени громкость. Для речи попробуй усиление диалогов. Здесь можно послушать тестовый сигнал или выбрать аудиофайл. Файл остаётся на устройстве.','Click Pulse on an audio tab and move the slider. Try dialogue boost for speech. Try the test signal or select a local audio file. It stays on this device.'):t('Нажми Alt + G на вкладке с видео. В меню Glide включи кнопку над роликом и обнови страницу. Крестик ставит видео на паузу, стрелка возвращает во вкладку. Для стандартного PiP нажми Alt + Shift + G.','Press Alt + G on a video tab. Enable the overlay in Glide and reload the tab. Close pauses video, the return button keeps playing. Alt + Shift + G opens native PiP.'))+'</p><p>'+change(id)+'</p>'+(id==='glide'?'<a class="btn" href="'+assets+'glide-lab/">'+t('Открыть полный плеер','Full player demo')+'</a>':btn('updates','Aven Update'))+'</article></div>'
 }
-let audioCtx,amp
+let cleanupDemo=()=>{}
 function playDemo(){
- const gain=$('#gain')
- if(gain){
-  gain.oninput=()=>{
-   $('output').textContent=gain.value+'%'
-   if(amp)amp.gain.setTargetAtTime(gain.value*.00018,audioCtx.currentTime,.04)
-   document.querySelectorAll('.bars i').forEach((el,i)=>el.style.height=3+Math.abs(Math.sin(i*.32)*Math.cos(i*2.4))*Math.sqrt(gain.value/300)*48+'px')
+ const gain=$('#gain'),v=$('video')
+ const audio=new Audio()
+ let ctx,source,fileUrl,bass,presence,high,amp,limiter,analyser,frame,kind=0,playing=false,ended=false
+ const bars=[...document.querySelectorAll('.bars i')]
+ const samples=new Uint8Array(128)
+ const profiles=[[0,0,0],[9,-1,-2],[-6,6,1],[-5,2,-8]]
+ function draw(){
+  if(playing&&analyser)analyser.getByteFrequencyData(samples)
+  bars.forEach((el,i)=>{
+   const shape=playing?samples[Math.floor(Math.pow(i/54,2)*120)]/255:Math.abs(Math.sin(i*.21+.4)*Math.cos(i*2.4))*Math.sqrt(+gain.value/150)
+   el.style.height=3+Math.min(1,shape*(1+profiles[kind][Math.floor(i/18)]/14))*57+'px'
+  })
+  if(playing)frame=requestAnimationFrame(draw)
+ }
+ function update(){
+  $('output').textContent=gain.value+'%'
+  if(ctx){
+   const now=ctx.currentTime
+   amp.gain.setTargetAtTime(gain.value/100*(fileUrl ? .33 : .16),now,.035)
+   ;[bass,presence,high].forEach((f,i)=>f.gain.setTargetAtTime(profiles[kind][i],now,.035))
+   limiter.threshold.setTargetAtTime(kind===3?-30:-9,now,.025)
   }
-  gain.oninput()
-  if($('#tone'))$('#tone').onclick=async()=>{
-   const note=$('#note-pulse')
+  if(!playing)draw()
+ }
+ function stop(){
+  playing=false;cancelAnimationFrame(frame)
+  if(fileUrl)audio.pause()
+  else if(source){source.onended=null;source.stop();source.disconnect();source=null}
+  if(!ended&&gain){$('#tone').classList.remove('playing');$('#tone').textContent=t('Послушать','Listen');draw()}
+ }
+ cleanupDemo=()=>{
+  ended=true;stop()
+  if(fileUrl)URL.revokeObjectURL(fileUrl)
+  ctx?.close().catch(()=>{})
+  if(v){v.onpause=v.onplay=v.ontimeupdate=null;v.pause()}
+ }
+ if(gain){
+  gain.oninput=update;update()
+  gain.ondblclick=()=>{gain.value=100;update()}
+  document.querySelectorAll('[data-eq]').forEach(el=>el.onclick=()=>{
+   kind=+el.dataset.eq
+   document.querySelectorAll('[data-eq]').forEach(b=>b.setAttribute('aria-pressed',b===el))
+   update()
+  })
+  const notice=$('#note-pulse')
+  $('#local').onclick=()=>$('#audiofile').click()
+  $('#audiofile').onchange=e=>{
+   const f=e.target.files[0];if(!f)return
+   stop()
+   if(fileUrl)URL.revokeObjectURL(fileUrl)
+   fileUrl=URL.createObjectURL(f);audio.src=fileUrl;audio.loop=true
+   notice.textContent=f.name+' · '+t('Только на этом устройстве','Only on this device')
+  }
+  $('#tone').onclick=async()=>{
+   if(playing){stop();return}
    try{
-    if(!audioCtx)audioCtx=new AudioContext()
-    await audioCtx.resume()
-    if(amp)amp.disconnect()
-    const tone=audioCtx.createOscillator()
-    amp=audioCtx.createGain()
-    const local=amp
-    tone.frequency.value=330
-    amp.gain.value=0
-    tone.connect(amp).connect(audioCtx.destination)
-    gain.oninput();tone.start();tone.stop(audioCtx.currentTime+2)
-    note.textContent=t('Играет тестовый тон','Playing test tone')
-    tone.onended=()=>{if(amp===local){local.disconnect();amp=null;note.textContent=''}}
-   }catch{note.textContent=t('Браузер заблокировал звук','Audio blocked')}
+    if(!ctx){
+     ctx=new AudioContext()
+     bass=ctx.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=190
+     presence=ctx.createBiquadFilter();presence.type='peaking';presence.frequency.value=2300
+     high=ctx.createBiquadFilter();high.type='highshelf';high.frequency.value=4400
+     amp=ctx.createGain();amp.gain.value=0
+     limiter=ctx.createDynamicsCompressor();analyser=ctx.createAnalyser();analyser.fftSize=256
+     ctx.createMediaElementSource(audio).connect(bass)
+     bass.connect(presence).connect(high).connect(amp).connect(limiter).connect(analyser).connect(ctx.destination)
+    }
+    await ctx.resume();if(ended)return
+    update()
+    if(fileUrl)await audio.play()
+    else{
+     const buffer=ctx.createBuffer(1,ctx.sampleRate*5,ctx.sampleRate),data=buffer.getChannelData(0)
+     // Short, non-musical broadband calibration signal.
+     let noise=0
+     for(let i=0;i<data.length;i++){
+      const s=i/ctx.sampleRate
+      noise=.94*noise+.06*(Math.random()*2-1)
+      data[i]=(.23*Math.sin(s*2*Math.PI*105)+noise*.7+.12*(Math.random()-.5))*Math.min(1,s*15,(5-s)*6)
+     }
+     source=ctx.createBufferSource();source.buffer=buffer;source.connect(bass)
+     source.onended=()=>{source=null;stop();if(!ended)notice.textContent=''}
+     source.start();notice.textContent=t('Тестовый тон · 5 секунд','Test tone · 5 seconds')
+    }
+    if(ended)return
+    playing=true;$('#tone').classList.add('playing');$('#tone').textContent=t('Пауза','Pause');draw()
+   }catch{if(!ended){stop();notice.textContent=t('Не удалось воспроизвести звук','Could not play audio')}}
   }
  }
- const v=$('video')
  if(!v)return
- const note=$('#note-glide')
- v.onplay=()=>$('#play').textContent='Ⅱ'
- v.onpause=()=>{if($('#play'))$('#play').textContent='▶'}
+ const note=$('#note-glide'),play=$('#play'),pos=$('#pos')
+ v.onplay=()=>play.classList.add('playing')
+ v.onpause=()=>play.classList.remove('playing')
  v.ontimeupdate=()=>{
-  if(!$('#pos')||!v.duration)return
-  $('#pos').value=1000*v.currentTime/v.duration
+  if(!Number.isFinite(v.duration))return
+  pos.value=1000*v.currentTime/v.duration
   $('time').textContent='0:'+String(Math.floor(v.currentTime)).padStart(2,'0')
  }
- $('#pos').oninput=e=>{if(v.duration)v.currentTime=e.target.value*v.duration/1000}
- $('#play').onclick=()=>v.paused?v.play().catch(()=>note.textContent=t('Видео недоступно','Video unavailable')):v.pause()
+ pos.oninput=()=>{if(Number.isFinite(v.duration))v.currentTime=pos.value*v.duration/1000}
+ play.onclick=v.onclick=()=>v.paused?v.play().catch(()=>note.textContent=t('Видео недоступно','Video unavailable')):v.pause()
+ $('#speed').onclick=e=>{
+  const rates=[1,1.25,1.5,2,.5]
+  v.playbackRate=rates[(rates.indexOf(v.playbackRate)+1)%rates.length]
+  e.currentTarget.textContent=v.playbackRate+'×'
+ }
+ $('#cinema').onclick=e=>e.currentTarget.setAttribute('aria-pressed',v.classList.toggle('film'))
+ $('#size').onclick=e=>e.currentTarget.textContent=$('.watch').classList.toggle('mini')?t('Развернуть','Expand'):t('Мини','Mini')
  $('#pip').onclick=async()=>{
   try{
    if(document.pictureInPictureElement===v)await document.exitPictureInPicture()
    else{await v.play();await v.requestPictureInPicture()}
    note.textContent=''
-  }catch{note.textContent=t('Браузер не разрешил PiP. Попробуй Chrome на ПК.','PiP unavailable. Try desktop Chrome.')}
+  }catch{note.textContent=t('Для PiP попробуй Chrome на ПК.','For PiP try desktop Chrome.')}
  }
- if($('#float'))$('#float').onclick=$('#pip').onclick
 }
+
 function wizard(){
  const list=[...document.querySelectorAll('article ol li')]
  if(!list.length||!$("#copy"))return
@@ -147,6 +242,16 @@ function wizard(){
  draw()
 }
 function wire(){
+ const hero=$('.hero')
+ if(hero&&matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+  const art=hero.querySelector('svg')
+  hero.onpointermove=e=>{
+   const r=hero.getBoundingClientRect()
+   art.style.transform='translate('+((e.clientX-r.left)/r.width-.5)*20+'px,'+((e.clientY-r.top)/r.height-.5)*22+'px)'
+  }
+  hero.onpointerleave=()=>art.style.transform=''
+ }
+ FolderUpdates.wire()
  wireExtra()
  wizard()
  detect()
@@ -190,8 +295,8 @@ function verifyZip(id){
 }
 function hub(){
  return page('Aven Hub',t('Расширения в этом браузере. Для проверки включи их и обнови страницу.','Extensions in this browser. Enable them and refresh this page to check.'))+
- '<article id="peer"></article><article><h2>Mini Pulse</h2><p>'+t('Регулируй усиление Pulse прямо в окне Glide. Для этого нужны оба расширения на компьютере.','Adjust Pulse gain from the Glide window. Both desktop extensions are required.')+'</p><ol>'+
- [t('Открой настройки каждого расширения и раскрой Mini Pulse внизу страницы.','Open Mini Pulse at the bottom of each extension’s settings.'),t('Скопируй ID из Glide в Pulse и наоборот. Сохрани оба поля.','Copy Glide’s ID into Pulse and vice versa. Save both fields.'),t('На вкладке с роликом измени громкость в Pulse. Открой Glide → ••• → Mini Pulse.','Change the volume in Pulse on a video tab, then open Glide → ••• → Mini Pulse.')].map(x=>'<li>'+x+'</li>').join('')+'</ol></article><div class="grid">'+[['updates','Update',t('Проверить версии','Check versions')],['restore','Restore',t('Проверить резервную копию','Check a backup')],['beta','Beta',t('Выбрать тестовую сборку','Choose a test build')],['playground','Playground',t('Попробовать без установки','Try without installing')]].map(([id,title,text])=>'<article><h2>Aven '+title+'</h2><p>'+text+'</p>'+btn(id,t('Открыть','Open'))+'</article>').join('')+'</div>'
+ '<article id="peer"></article><article class="mini-help"><details><summary>'+t('Как связать Glide и Pulse','Pair Glide and Pulse')+'</summary><p>'+t('Регулируй усиление Pulse прямо в окне Glide. Для этого нужны оба расширения на компьютере.','Adjust Pulse gain from the Glide window. Both desktop extensions are required.')+'</p><ol>'+
+ [t('Открой настройки каждого расширения и раскрой Mini Pulse внизу страницы.','Open Mini Pulse at the bottom of each extension’s settings.'),t('Скопируй ID из Glide в Pulse и наоборот. Сохрани оба поля.','Copy Glide’s ID into Pulse and vice versa. Save both fields.'),t('На вкладке с роликом измени громкость в Pulse. Открой Glide → ••• → Mini Pulse.','Change the volume in Pulse on a video tab, then open Glide → ••• → Mini Pulse.')].map(x=>'<li>'+x+'</li>').join('')+'</ol></details></article><div class="grid">'+[['updates','Update',t('Проверить версии','Check versions')],['restore','Restore',t('Проверить резервную копию','Check a backup')],['beta','Beta',t('Выбрать тестовую сборку','Choose a test build')],['playground','Playground',t('Попробовать без установки','Try without installing')]].map(([id,title,text])=>'<article><h2>Aven '+title+'</h2><p>'+text+'</p>'+btn(id,t('Открыть','Open'))+'</article>').join('')+'</div>'
 }
 function help(){
  const faqs=[
@@ -199,7 +304,7 @@ function help(){
  [t('Как установить с телефона?','Can I install on my phone?'),t('Скопируй ссылку на сайт и открой её на компьютере. Здесь можно посмотреть демо и выбрать сборку. Для установки нужен настольный Chrome 116+.','Copy this site link to a computer. You can explore demos and builds here. Installation requires desktop Chrome 116+.')],
  [t('Glide не находит видео','Glide cannot find the video'),t('Запусти видео на исходном сайте и нажми Alt + G. Попробуй стандартное окно через Alt + Shift + G. В игре проверь режим без рамки.','Play the video on the source site and press Alt + G. Try native PiP with Alt + Shift + G. Use borderless mode in games.')],
  [t('Почему громкость не меняется?','Why does the volume stay the same?'),t('Открой Pulse на вкладке с аудио и подвигай ползунок. Проверь отключение звука в микшере и лимит сайта. Защищённые страницы могут блокировать обработку.','Open Pulse on the audio tab and move the slider. Check the mixer mute and site cap. Protected pages may restrict audio capture.')],
- [t('Что делать после скачивания ZIP?','What happens after downloading?'),t('Браузер не заменит файлы автоматически. Распакуй архив в прежнюю папку, открой chrome://extensions и нажми «Обновить» на карточке.','Unpack the archive over the old folder and click Reload on the extension at chrome://extensions.')]]
+ [t('Что делать после скачивания ZIP?','What happens after downloading?'),t('В разделе «Обновления» можно выбрать папку расширения. Для ручной установки распакуй архив в прежнюю папку, открой chrome://extensions и нажми «Обновить» на карточке.','Use the folder updater or unpack the archive over the old folder and click Reload on the extension at chrome://extensions.')]]
  return page(t('Помощь','Help'),t('Установка, звук и видео поверх окон.','Installation, audio and picture-in-picture.'))+'<article>'+faqs.map(([a,b])=>'<details><summary>'+a+'</summary><p>'+b+'</p></details>').join('')+'<div class="actions">'+btn('install',t('Установка','Install'))+btn('hub','Aven Hub')+'</div></article>'+feedback()
 }
 function feedback(){
@@ -213,7 +318,7 @@ function feedback(){
 function labs(){
  return page('Dvizh Labs',t('Мы делаем бесплатные расширения с открытым кодом для тех, кто смотрит видео, играет и работает в одном браузере.','We build free, open-source extensions for watching, playing and working in one browser.'))+
  '<div class="actions">'+external(repo,'GitHub')+btn('changes',t('Что нового','What’s new'))+'</div><article><h2>'+t('План развития','Roadmap')+'</h2>'+
- [[t('Доступно','Available'),'Pulse '+builds.pulse.version+' · Glide '+builds.glide.version+' · Aven Web 3.0'],[t('Тестируем','Testing'),t('Авто-PiP, чат Twitch и Mini Pulse','Auto PiP, Twitch chat and Mini Pulse')],[t('В планах','Planned'),t('Необязательный Aven ID, синхронизация настроек, общие пресеты','Optional Aven ID, synced settings and shared presets')]].map(([stage,text])=>'<div class="milestone"><strong>'+stage+'</strong><p>'+text+'</p></div>').join('')+'</article>'+feedback()
+ [[t('Доступно','Available'),'Pulse '+builds.pulse.version+' · Glide '+builds.glide.version+' · Aven Web 4.0'],[t('Тестируем','Testing'),t('Авто-PiP, чат Twitch и Mini Pulse','Auto PiP, Twitch chat and Mini Pulse')],[t('В планах','Planned'),t('Необязательный Aven ID, синхронизация настроек, общие пресеты','Optional Aven ID, synced settings and shared presets')]].map(([stage,text])=>'<div class="milestone"><strong>'+stage+'</strong><p>'+text+'</p></div>').join('')+'</article>'+feedback()
 }
 function wireExtra(){
  document.querySelectorAll('[data-zip]').forEach(input=>input.onchange=async()=>{
@@ -234,20 +339,21 @@ function wireExtra(){
  }
 }
 
+let pending=false
+window.addEventListener('aven-idle',()=>{if(pending){pending=false;render()}})
 function render(){
- const previous=$('video')
- if(previous){previous.onpause=previous.onplay=previous.ontimeupdate=null;previous.pause()}
- if(amp){amp.disconnect();amp=null}
+ if(FolderUpdates.busy()){pending=true;return}
+ cleanupDemo()
  const route=location.hash.slice(1)||'home'
  document.documentElement.lang=en?'en':'ru'
  document.documentElement.classList.toggle('light',light)
- $('header .wrap').innerHTML='<a class="brand" href="#home"><img src="'+assets+'a.svg" alt="">Aven</a><nav>'+[['pulse','Pulse'],['glide','Glide'],['hub','Hub'],['playground','Playground'],['install',t('Установка','Install')]].map(([id,label])=>btn(id,label,id===route?'active':'')).join('')+'</nav><div class="tools"><button id="lang">'+(en?'RU':'EN')+'</button><button aria-label="'+t('Сменить тему','Change theme')+'" id="theme">'+(light?'☾':'☼')+'</button>'+btn('updates',t('Обновления','Updates'),'update')+'</div>'
- $('footer').innerHTML='<span>Aven　/　3.0</span>'+[['hub','Hub'],['help',t('Помощь','Help')],['labs','Dvizh Labs'],['changes',t('Что нового','What’s new')],['restore','Restore'],['beta','Beta'],['updates','Update']].map(([id,label])=>btn(id,label,'')).join('')
+ $('header .wrap').innerHTML='<a class="brand" href="#home"><img src="'+assets+'a.svg" alt="">Aven</a><nav>'+[['pulse','Pulse'],['glide','Glide'],['hub','Hub'],['install',t('Установка','Install')]].map(([id,label])=>btn(id,label,id===route?'active':'')).join('')+'</nav><div class="tools"><button id="lang">'+(en?'RU':'EN')+'</button><button aria-label="'+t('Сменить тему','Change theme')+'" id="theme">'+(light?'☾':'☼')+'</button>'+btn('updates',t('Обновления','Updates'),'update')+'</div>'
+ $('footer').innerHTML='<span>Aven　/　4.0</span>'+[['playground','Playground'],['hub','Hub'],['help',t('Помощь','Help')],['labs','Dvizh Labs'],['changes',t('Что нового','What’s new')],['restore','Restore'],['beta','Beta'],['updates','Update']].map(([id,label])=>btn(id,label,'')).join('')
  $('#lang').onclick=()=>{en=!en;remember('language',en?'en':'ru');render()}
  $('#theme').onclick=()=>{light=!light;remember('theme',light?'light':'dark');document.documentElement.classList.toggle('light',light)}
- const pages={home,install,restore,hub,help,labs,updates:()=>updatePage(false),beta:()=>updatePage(true),
+ const pages={home,install,restore,hub,help,labs,stable:()=>updatePage(false),updates:()=>updatePage(false),beta:()=>updatePage(true),
  playground:()=>page('Aven Playground',t('Попробуй короткий тестовый звук и видео в стандартном PiP браузера. Демонстрации работают без установки.','Try a short test tone and native browser PiP. No installation needed.'))+'<div class="grid">'+ids.map(id=>card(id,true)).join('')+'</div>',
- changes:()=>page(t('Что нового','What’s new'),'Aven Web 3.0')+'<article><h2>'+t('Обновления на GitHub Pages','Updates on GitHub Pages')+'</h2><p>'+t('Ссылки из новых сборок ведут на публичный сайт. В Aven Update можно проверить ZIP и скачать предыдущую версию.','The latest builds link to this public site. Verify a ZIP or download older builds from Aven Update.')+'</p>'+btn('hub','Aven Hub')+'</article><div class="grid">'+ids.map(id=>'<article><h2>'+name(id)+' '+builds[id].version+'</h2><p>'+change(id)+'</p>'+btn('updates','Aven Update')+'</article>').join('')+'</div>'}
+ changes:()=>page(t('Что нового','What’s new'),'Aven Web 4.0')+'<article><h2>'+t('Обновления на GitHub Pages','Updates on GitHub Pages')+'</h2><p>'+t('Теперь можно обновить файлы прямо в папке расширения. Hub видит Beta, а на главной можно попробовать звук и видео.','Update files in place, detect Beta builds in Hub and try live audio and video controls.')+'</p>'+btn('hub','Aven Hub')+'</article><div class="grid">'+ids.map(id=>'<article><h2>'+name(id)+' '+builds[id].version+'</h2><p>'+change(id)+'</p>'+btn('updates','Aven Update')+'</article>').join('')+'</div>'}
  main.innerHTML=ids.includes(route)?product(route):Object.hasOwn(pages,route)?pages[route]():home()
  wire()
  document.title=($('h1')?.innerText||'Aven').replace(/\n/g,' ')+' · Aven'
