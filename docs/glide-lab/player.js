@@ -201,7 +201,7 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
  const setPicture=key=>v.style.setProperty('filter',picture[key]||'none','important')
  const preset=choice(t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]],setPicture)
  preset.value=cfg.profile;setPicture(cfg.profile)
- if(cfg.blur&&!cfg.gaming){
+ if(cfg.blur&&!cfg.gaming&&!cfg.eco){
   const canvas=add('canvas',b);canvas.width=64;canvas.height=36
   canvas.style.cssText='position:fixed;inset:-10%;width:120%;height:120%;filter:blur(20px) brightness(.55);pointer-events:none'
   b.prepend(canvas)
@@ -257,7 +257,8 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
  tabs.hidden=!rt?.id
  if(rt?.id&&!chrome.extension?.inIncognitoContext)chrome.storage.local.get('pairedId').then(({pairedId})=>{
   if(!pairedId)return
-  const mini=action('Mini Pulse',async()=>{
+  const mini=action('Mini Pulse',async event=>{
+   if(!event.isTrusted)return
    const send=vol=>rt.sendMessage(pairedId,{op:'miniPulse',vol}).catch(()=>null)
    const state=await send()
    if(!state||state.idle){mini.textContent=state?t('Включи Pulse на вкладке','Start Pulse on this tab'):t('Проверь ID в настройках','Check paired IDs');return}
@@ -339,7 +340,13 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
   if(e.target===v){
    w.clearTimeout(single)
    if(!menu.hidden)menu.hidden=true
-   else if(e.detail===2)resize()
+   else if(e.detail===2){
+    const r=v.getBoundingClientRect(),x=(e.clientX-r.left)/r.width
+    if(cfg.edgeSeek&&!seek.hidden&&(x<.28||x>.72)){
+     jump(x<.28?-cfg.step:cfg.step)
+     notify((x<.28?'−':'+')+cfg.step+t(' с',' s'))
+    }else resize()
+   }
    else single=w.setTimeout(toggle,245)
   }
   wake()
@@ -481,5 +488,85 @@ async function glidePlayer(native,cfg,src='',retry=false,preferred=null){
  close.style.cssText='position:fixed;top:8px;left:8px;z-index:5;background:#101216d9;border-radius:50%;width:30px;min-width:30px;height:30px;font-size:19px'
  style.textContent+='aside[hidden]+button{display:none}body:not(:has(aside:not([hidden])))>button{display:none}@media(max-width:290px){body aside{width:calc(100vw - 66px)}}'
  style.textContent+='@media(hover:hover){body:not(:hover) header span{opacity:0}}body.game header span{transition:none}body:not(.game) header span{transition:opacity .16s}'
+ const toast=add('div',b)
+ toast.style.cssText='position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);background:#0b1015d9;color:white;padding:8px 15px;font:600 14px system-ui;border-radius:20px;pointer-events:none;z-index:3'
+ toast.hidden=true
+ let hideNotice
+ function notify(text){
+  toast.textContent=text;toast.hidden=false
+  w.clearTimeout(hideNotice);hideNotice=w.setTimeout(()=>toast.hidden=true,680)
+ }
+ if(cfg.wheel>0){
+  let lastWheel=-Infinity
+  v.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!menu.hidden||!e.deltaY)return
+   e.preventDefault()
+   if(e.timeStamp-lastWheel<45)return
+   lastWheel=e.timeStamp
+   v.volume=Math.min(1,Math.max(0,Math.round(100*v.volume-Math.sign(e.deltaY)*cfg.wheel)/100))
+   v.muted=v.volume===0
+   notify(Math.round(v.volume*100)+'%');wake()
+  },{passive:false,signal:abort.signal})
+ }
+ if(rt?.id&&cfg.rememberSpeed&&!chrome.extension?.inIncognitoContext){
+  const key='speed:'+location.hostname
+  chrome.storage.local.get(key).then(r=>{
+   if(!abort.signal.aborted&&Number.isFinite(r[key])&&r[key]>=.25&&r[key]<=4&&Number.isFinite(v.duration))v.playbackRate=r[key]
+  })
+  speed.onchange=()=>{
+   v.playbackRate=+speed.value
+   chrome.storage.local.set({[key]:v.playbackRate})
+  }
+ }
+ // Sample the playing stream only. No second decoder and no seek on hover.
+ const hint=add('div',b);hint.hidden=true;hint.className='seek-hint'
+ hint.style.cssText='position:fixed;bottom:56px;z-index:3;padding:4px 7px;border-radius:10px;background:#101115ee;text-align:center;font:12px system-ui;pointer-events:none'
+ const preview=add('div',hint),stamp=add('span',hint),samples=new Map()
+ if(cfg.previews&&!cfg.gaming&&!cfg.eco){
+  v.addEventListener('timeupdate',()=>{
+   if(v.paused||seek.hidden||v.readyState<2)return
+   const key=Math.floor(v.currentTime/3)
+   if(samples.has(key))return
+   const sample=d.createElement('canvas')
+   sample.width=112;sample.height=63
+   try{sample.getContext('2d').drawImage(v,0,0,112,63)}catch{return}
+   samples.set(key,sample)
+   if(samples.size>60)samples.delete(samples.keys().next().value)
+  },{signal:abort.signal})
+  v.addEventListener('emptied',()=>samples.clear(),{signal:abort.signal})
+ }
+ seek.onpointermove=e=>{
+  if(!Number.isFinite(v.duration))return
+  const r=seek.getBoundingClientRect(),value=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*v.duration
+  const frame=samples.get(Math.floor(value/3))
+  preview.replaceChildren();if(frame)preview.append(frame)
+  stamp.textContent=time(value);hint.hidden=false
+  hint.style.left=Math.max(5,Math.min(w.innerWidth-hint.offsetWidth-5,e.clientX-hint.offsetWidth/2))+'px'
+ }
+ seek.onpointerleave=()=>hint.hidden=true
+ style.textContent+='.sleep .seek-hint{display:none}'
+ if(/(^|\.)youtube\.com$/.test(location.hostname)){
+  const player=marker.parentElement?.closest('.html5-video-player')
+  if(player){
+   const find=selector=>[...player.querySelectorAll(selector)].find(el=>!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
+   const ad=()=>player.classList.contains('ad-showing')&&find('.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.ytp-ad-skip-button')
+   const skip=add('button',b);skip.textContent=t('Пропустить рекламу','Skip ad')
+   skip.style.cssText='position:fixed;right:10px;bottom:64px;z-index:3;padding:6px 12px;background:#151619e8;border:1px solid #fff4'
+   skip.onclick=e=>{if(e.isTrusted&&cfg.skipAd){const el=ad();if(el)el.click()}}
+   const nextVideo=action(t('Следующее видео','Next video'),e=>{
+    if(!e.isTrusted)return
+    const el=find('.ytp-next-button')
+    if(el){returnToTab();window.setTimeout(()=>el.click(),100)}
+   })
+   extra.append(nextVideo)
+   function youtubeControls(){
+    skip.hidden=!cfg.skipAd||!ad()||!menu.hidden
+    nextVideo.hidden=!find('.ytp-next-button')||player.classList.contains('ad-showing')
+   }
+   youtubeControls()
+   const watchAds=w.setInterval(youtubeControls,cfg.gaming||cfg.eco?1600:800)
+   abort.signal.addEventListener('abort',()=>w.clearInterval(watchAds))
+  }
+ }
  update();progress();paintRanges()
 }

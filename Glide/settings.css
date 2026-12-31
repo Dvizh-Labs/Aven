@@ -23,3 +23,19 @@ h1{font-size:23px;margin:18px 0 5px}p{opacity:.75;line-height:1.6;max-width:480p
 h2{font-size:16px;margin:25px 14px 10px}
 label{justify-content:space-between;min-height:54px}label+label{border-top:1px solid var(--line)}
 input{width:20px;height:20px}select{max-width:48%}
+#mini{box-sizing:border-box;max-width:100%;transition:width .2s,filter .2s;overflow:hidden}
+#mini[data-skin=cinema]{background:linear-gradient(#0006,transparent 40%,#0008);border-color:#ffffff30}
+#mini[data-skin=floating] nav,#mini[data-skin=classic] nav{background:#0d121bee;border-radius:12px;justify-content:center;padding:4px;gap:7px}
+#mini[data-skin=floating] nav{border-radius:24px;margin:auto;width:max-content}
+#mini.compact #prev,#mini.compact #next{visibility:hidden}
+#mini nav{gap:6px;font-size:12px}
+#mini b{font-size:12px;font-weight:500;white-space:nowrap}
+#scene.quiet *{transition:none}
+#form input[type=checkbox]{appearance:none;width:38px;height:23px;border-radius:19px;background:#89899266;padding:3px;flex:none}
+#form input:checked{background:var(--accent)}
+#form input:before{content:'';display:block;border-radius:50%;background:white;width:17px;height:17px;box-shadow:0 1px 4px #0002}
+#form input:checked:before{transform:translateX(15px)}
+@media(min-width:1020px){main{max-width:1080px;display:grid;grid-template-columns: minmax(370px,.85fr) 1fr;gap:0 30px}
+main>header{grid-column:1/-1}#intro{grid-column:1;grid-row:2;align-self:start;position:sticky;top:22px}
+#form,footer,main>article{grid-column:2}#form h2:first-child{margin-top:0}#scene{height:250px}#mini{height:175px}}
+@media(max-width:490px){#mini{width:100%!important}#form label{font-size:14px}#form article{padding:0 13px}#keys{font-size:12px}}

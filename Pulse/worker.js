@@ -23,6 +23,19 @@ async function badge(id,s,p) {
 }
 async function run({op,id,patch}) {
  if(op==='list')return states()
+ if(op==='avenGame'){
+   const all=await states()
+   for(const [id,state] of Object.entries(all)){
+    if(state.privateMode)continue
+    if(patch.active&&state.avenGameBefore===undefined)state.avenGameBefore=!!state.game
+    if(!patch.active&&state.avenGameBefore===undefined)continue
+    state.game=patch.active||state.avenGameBefore
+    if(!patch.active)delete state.avenGameBefore
+    await audio('set',+id,{state})
+    await badge(+id,state)
+   }
+   return true
+ }
  if(op==='sources'){
    if(await exists()&&await audio('watches'))await notifySources()
    return true
@@ -166,7 +179,7 @@ async function notifySources(){
 }
 
 // Global commands affect only the normal mixer, never private windows.
-chrome.commands?.onCommand.addListener(command=>send({op:'shortcut',patch:{command}}).catch(console.error))
+chrome.commands?.onCommand?.addListener(command=>send({op:'shortcut',patch:{command}}).catch(console.error))
 async function updateFeedback(){
  const {feedback49,prefs}=await chrome.storage.local.get(['feedback49','prefs'])
  await chrome.runtime.setUninstallURL(feedback49===false?'':'https://xsite-alt.github.io/Pulse/feedback.html'+(prefs?.lang==='en'?'?lang=en':''))
@@ -196,3 +209,5 @@ chrome.runtime.onMessageExternal.addListener((m,s,reply)=>{
  })().then(reply,()=>reply(null))
  return true
 })
+
+importScripts('bridge.js')

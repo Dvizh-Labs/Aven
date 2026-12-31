@@ -33,6 +33,7 @@ function draw(){
  }
  heading(t('Плеер','Player'))
  field('gaming',t('Игровой режим','Game mode'))
+ field('eco',t('Экономия ресурсов','Eco mode'))
  field('compact',t('Компактная панель','Compact controls'))
  field('autoPiP',t('Авто-PiP · сайты с кнопкой Glide, если разрешит браузер','Auto PiP · sites with Glide button, if allowed by browser'))
  field('smartPause',t('Пауза при запуске другого видео на разрешённых сайтах','Pause on another video on allowed sites'))
@@ -40,6 +41,11 @@ function draw(){
  field('profile',t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]])
  field('restore',t('Вернуть при переходе на вкладку','Return when tab becomes visible'))
  field('step',t('Шаг перемотки, с','Seek step, s'),[5,10,15,30])
+ field('edgeSeek',t('Двойной клик по краям для перемотки','Double-click edges to seek'))
+ field('wheel',t('Шаг громкости колёсиком','Volume wheel step'),[[0,t('Выкл','Off')],...[1,2,5,10].map(n=>[n,n+'%'])])
+ field('previews',t('Кадры на шкале вне игры','Timeline previews outside games'))
+ field('rememberSpeed',t('Запоминать скорость для сайта','Remember speed per site'))
+ field('skipAd',t('Кнопка пропуска YouTube','YouTube skip button'))
  field('width',t('Начальная ширина, px','Initial width, px'),[320,400,480,560,640,800])
  field('delay',t('Скрывать панель через, с','Hide after, s'),[1,1.5,2.2,3,5])
  heading(t('Субтитры HTML5','HTML5 captions'))
@@ -55,6 +61,7 @@ function draw(){
  field('stats',t('Разрешение и пропуски кадров','Resolution and dropped frames'))
  heading(t('Оформление','Appearance'))
  field('language','Язык / Language',[['auto',t('Авто','Auto')],['ru','Русский'],['en','English']])
+ field('skin',t('Стиль','Style'),[['classic','Classic'],['cinema','Cinema'],['floating','Floating']])
  field('theme',t('Тема настроек','Settings theme'),[['auto',t('Системная','System')],['light',t('Светлая','Light')],['dark',t('Тёмная','Dark')]])
  field('accent',t('Акцент плеера','Player accent'),[['mint',t('Мята','Mint')],['iris',t('Ирис','Iris')]])
  preview()
@@ -68,6 +75,13 @@ function preview(){
  $('#time').textContent=(cfg.remaining?'−':'')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
  $('#vol').hidden=!cfg.volume||cfg.compact
  $('#mini b').hidden=!cfg.title
+ $('#mini').dataset.skin=cfg.skin
+ $('#mini').classList.toggle('compact',cfg.compact)
+ $('#mini').style.width=Math.min(100,cfg.width/5.6)+'%'
+ $('#scene').style.filter=cfg.profile==='cinema'?'saturate(1.35) contrast(1.08)':cfg.profile==='game'?'brightness(1.12)':''
+ $('#mini b').textContent='Glide · '+cfg.skin+' · '+cfg.width+' px'
+ $('#vol').textContent=cfg.gaming?'GAME':cfg.eco?'ECO':'◖ ))'
+ $('#scene').classList.toggle('quiet',cfg.gaming||cfg.eco)
 }
 $('#keys').onclick=()=>chrome.tabs.create({url:'chrome://extensions/shortcuts'})
 $('#guide').onclick=()=>{slide=(slide+1)%3;draw();if(!slide)$('#form').scrollIntoView()}
@@ -105,7 +119,7 @@ function restorePanel(){
    if(f.size>512000)throw Error()
    const {app,schema,data}=JSON.parse(await f.text())
    if(app!=='Glide'||schema!==1||!data||typeof data.sites!=='object'||Array.isArray(data.sites))throw Error()
-   const allowed={profile:['normal','cinema','game'],captionSize:[75,100,125,150,175],captionColor:['white','gold','cyan'],captionPos:[85,65,20],captionBg:['dark','black','clear'],width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
+   const allowed={skin:['classic','cinema','floating'],wheel:[0,1,2,5,10],profile:['normal','cinema','game'],captionSize:[75,100,125,150,175],captionColor:['white','gold','cyan'],captionPos:[85,65,20],captionBg:['dark','black','clear'],width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
    const valid=(k,v)=>allowed[k]?.includes(v)??(typeof defaults[k]==='boolean'&&typeof v==='boolean')
    const next={sites:{}}
    for(const k of Object.keys(defaults)){if(!Object.hasOwn(data,k)){next[k]=defaults[k];continue}if(!valid(k,data[k]))throw Error();next[k]=data[k]}

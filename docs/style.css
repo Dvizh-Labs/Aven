@@ -203,3 +203,7 @@ a.copy{font-size:14px}
 @media(prefers-reduced-motion:no-preference){.hero svg{transition:transform .35s ease-out}.bars i{transition:height .065s linear}}
 #play:before,#tone:before{content:"";width:11px;height:13px;background:currentColor;clip-path:polygon(10% 2%,100% 50%,10% 98%);flex:none}
 #play.playing:before,#tone.playing:before{clip-path:polygon(5% 0,37% 0,37% 100%,63% 100%,63% 0,95% 0,95% 100%,5% 100%)}
+.link-tools{margin-top:20px}.link-tools details,#library details+details{margin-top:16px}
+.link-tools small,#library small{display:block;color:inherit;margin-block:8px}
+#library input,#library button{max-width:100%;margin:6px 6px 6px 0;overflow-wrap:anywhere}
+#library input{background:transparent;border:1px solid #8886;border-radius:14px;padding:12px;color:inherit;font:inherit}

@@ -1,0 +1,35 @@
+from pathlib import Path
+import os,threading,subprocess,json
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+server=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM'))
+ t=b.new_page()
+ t.set_default_timeout(4000)
+ t.add_init_script("""navigator.clipboard.writeText=async text=>window.code=text""")
+ t.goto(f'http://127.0.0.1:{server.server_port}/#hub')
+ t.evaluate("""for(const id of ['pulse','glide','pulse-beta','glide-beta']){
+ document.documentElement.setAttribute('data-bridge-'+id,'1')
+ document.documentElement.setAttribute('data-'+(id.includes('beta')?'beta':'aven')+'-'+id.split('-')[0],builds[id].version)
+ }""")
+ t.click('[data-pair=beta]')
+ t.evaluate("for(const id of ['pulse','glide'])document.documentElement.setAttribute('data-linked-'+id+'-beta','yes')")
+ t.wait_for_function("document.querySelectorAll('.link-tools small')[1].textContent.includes('Mini')||document.querySelectorAll('.link-tools small')[1].textContent.includes('•••')")
+ t.locator('#library summary').scroll_into_view_if_needed();t.wait_for_timeout(450);t.click('#library summary')
+ codes=[]
+ for button in t.locator('#library .actions button').all():
+  button.click()
+  codes.append(t.evaluate('window.code'))
+ t.fill('#library input:first-of-type','My EQ')
+ t.fill('#library input:last-of-type',codes[0])
+ t.click('#library details > button')
+ t.reload()
+ t.locator('#library summary').scroll_into_view_if_needed();t.wait_for_timeout(450);t.click('#library summary')
+ t.get_by_text('My EQ',exact=True).wait_for()
+ subprocess.run(['node','-e',"""const fs=require('fs'),vm=require('vm')
+ const ctx=vm.createContext({atob,btoa,console})
+ for(const f of ['common','personal','pro'])vm.runInContext(fs.readFileSync('Pulse/'+f+'.js','utf8'),ctx)
+ vm.runInContext(process.argv[1]+'.map(readCode49)',ctx)""",json.dumps(codes)],check=True)
+ print('Hub status, persistence and Pulse decoder OK')

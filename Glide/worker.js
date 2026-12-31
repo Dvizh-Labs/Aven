@@ -28,7 +28,7 @@ chrome.contextMenus.onClicked.addListener((info,tab)=>{
  if(info.menuItemId==='config')chrome.runtime.openOptionsPage()
  else launch(tab,false,info.srcUrl)
 })
-chrome.commands.onCommand.addListener((key,tab)=>launch(tab,key==='native'))
+chrome.commands?.onCommand?.addListener((key,tab)=>launch(tab,key==='native'))
 async function launch(tab,native,src=''){
  if(!tab?.id)return
  let error
@@ -79,3 +79,5 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
  }).then(reply,()=>reply(false))
  return true
 })
+
+importScripts('bridge.js')

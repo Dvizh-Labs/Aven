@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pulse",
   "description": "Tab mixer, 10-band EQ, dialogue boost, headphone spatial effects and smart leveling. Free, ad-free and open source. RU / EN.",
-  "version": "5.0.1",
+  "version": "5.2.0",
   "options_page": "customize.html",
   "minimum_chrome_version": "116",
   "permissions": [

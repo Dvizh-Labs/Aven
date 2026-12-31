@@ -164,6 +164,18 @@ const FolderUpdates=(()=>{
      const manual=$('#download-'+id+' a')
      if(manual)manual.textContent=t('Скачать ZIP','Download ZIP')
      out.textContent=t('Файлы обновлены до ','Files updated to ')+builds[id].version+t('. Нажми ↻ на карточке в chrome://extensions и обнови вкладки.','. Click ↻ in chrome://extensions and reload your tabs.')
+     const root=document.documentElement
+     if(root.hasAttribute('data-bridge-'+id)){
+      root.removeAttribute('data-reload-'+id)
+      root.setAttribute('data-written',id)
+      document.dispatchEvent(new Event('aven-written'))
+      root.removeAttribute('data-written')
+      for(let n=0;n<12&&!root.hasAttribute('data-reload-'+id);n++)await new Promise(r=>setTimeout(r,100))
+      if(root.getAttribute('data-reload-'+id)==='sent'){
+       if(state)state.textContent=t('Запрошена перезагрузка','Reload requested')
+       out.textContent=t('Обнови эту страницу и вкладки с видео. Если версия не изменилась, нажми ↻ в chrome://extensions.','Refresh this page and media tabs. If the version is unchanged, click ↻ in chrome://extensions.')
+      }
+     }
     }catch(e){out.textContent=message(e)}
     finally{
      plans.delete(id);bar.hidden=true;box.querySelector('.review').replaceChildren()
@@ -219,7 +231,7 @@ const FolderUpdates=(()=>{
     summary.textContent=t('Изменится файлов: ','Files to change: ')+plan.keys.length
     names.textContent=plan.keys.join(', ');details.append(summary,names)
     const apply=document.createElement('button')
-    apply.className='primary';apply.textContent=t('Обновить ','Update ')+label(id)
+    apply.dataset.updateId=id;apply.className='primary';apply.textContent=t('Обновить ','Update ')+label(id)
     plan.box=box;plans.set(id,plan)
     apply.onclick=()=>commit([plan]);review.append(details,apply);batch()
    }catch(e){out.textContent=message(e)}finally{lock(false);window.dispatchEvent(new Event('aven-idle'))}

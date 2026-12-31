@@ -123,7 +123,7 @@ async function init(){
   }catch{msg.textContent=t('Открой вкладку с видео','Open a video tab')}
  }
  $('#go').onclick=()=>run(tab.id);$('#native').onclick=()=>run(tab.id,true)
- $('#aven').onclick=()=>demo?window.open('../#beta','_blank','noopener'):ext.tabs.create({url:'https://dvizh-labs.github.io/Aven/#beta'})
+ $('#aven').onclick=()=>demo?window.open('../#beta','_blank','noopener'):ext.tabs.create({url:'https://dvizh-labs.github.io/Aven/#updates'})
  $('#go').append(icon('pip'),t('Открыть поверх окон','Open picture in picture'))
  render()
  document.onkeydown=e=>{if(e.key==='Escape'&&!$('#inner').hidden){e.preventDefault();$('#back').click()}}

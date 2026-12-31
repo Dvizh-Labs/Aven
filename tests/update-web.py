@@ -62,10 +62,10 @@ with sync_playwright() as p:
  choose('pulse-beta','g')
  assert 'manifest.json' in t.inner_text('[data-folder=pulse-beta] .message')
  assert orig==snapshot('g')
- t.route('**/downloads/Glide-Beta-2.2.0.zip',lambda r:r.fulfill(body=b'wrong'))
+ t.route('**/downloads/Glide-Beta-3.1.0.zip',lambda r:r.fulfill(body=b'wrong'))
  choose('glide-beta','g')
  assert 'SHA-256' in t.inner_text('[data-folder=glide-beta] .message')
- t.unroute('**/downloads/Glide-Beta-2.2.0.zip')
+ t.unroute('**/downloads/Glide-Beta-3.1.0.zip')
  choose('glide-beta','g')
  assert snapshot('g')==orig
  t.evaluate("""()=>{

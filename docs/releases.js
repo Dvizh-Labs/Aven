@@ -1,22 +1,22 @@
 const builds={
   "pulse": {
-    "version": "5.0.1",
-    "file": "Pulse-5.0.1.zip",
-    "sha256": "1de37418a8875f6d6e5cbc15b1acd6eb4499b9bb17429d49d2ff8281da685deb"
+    "version": "5.2.0",
+    "file": "Pulse-5.2.0.zip",
+    "sha256": "c9132fa88df10253b3cb393fadd6ad4d2375a6568d9bcad3484f0e1df7e240b2"
   },
   "pulse-beta": {
-    "version": "5.1.1",
-    "file": "Pulse-Beta-5.1.1.zip",
-    "sha256": "8878564834c327c253c541671715174b61aba221fa76a275cd61acfdee17b36f"
+    "version": "5.3.0",
+    "file": "Pulse-Beta-5.3.0.zip",
+    "sha256": "d44d2b3beb8950be0504a587a8c4e20f1fbcde93fc5c2cf0356e13d4ca6ffa1f"
   },
   "glide": {
-    "version": "2.0.1",
-    "file": "Glide-2.0.1.zip",
-    "sha256": "192aa4b30527701415145d6144b2e79fc03ba9449891e15da88113e294b05881"
+    "version": "3.0.0",
+    "file": "Glide-3.0.0.zip",
+    "sha256": "b301d1e2a5e7d7d1bd680e364bcc86f8ba5585a81f8a2ebd6225f721ca74899e"
   },
   "glide-beta": {
-    "version": "2.2.0",
-    "file": "Glide-Beta-2.2.0.zip",
-    "sha256": "1828cef1ed2b035bef5d3bf6d98785ad3679325547a847f09b451f9428a6285d"
+    "version": "3.1.0",
+    "file": "Glide-Beta-3.1.0.zip",
+    "sha256": "33c9815a09919cebfd17dce1e5497bdbfe5642aa17402c722c8325194643078a"
   }
 };
