@@ -21,7 +21,7 @@
 
 [Открыть Aven](https://dvizh-labs.github.io/Aven/). Сборки можно скачать из этого репозитория. Для проверки бета-версий отключи основную сборку и загрузи отдельную папку. Не заменяй ей основную версию.
 
-[Pulse Beta 5.3.1](downloads/Pulse-Beta-5.3.1.zip?raw=true) · [Glide Beta 3.1.1](downloads/Glide-Beta-3.1.1.zip?raw=true)
+[Pulse Beta 5.3.1](downloads/Pulse-Beta-5.3.1.zip?raw=true) · [Glide Beta 4.0.0](downloads/Glide-Beta-4.0.0.zip?raw=true)
 
 [Сравнить три стиля Glide Beta в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
 

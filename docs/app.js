@@ -19,7 +19,7 @@ const link=(id,label=t('Скачать ZIP','Download ZIP'))=>'<a class="btn pri
 const page=(title,text)=>'<div class="page"><h1>'+title+'</h1><p>'+text+'</p></div>'
 const desc=id=>id==='pulse'?t('Меняй громкость каждой вкладки, выделяй речь и выравнивай звук во время игры.','Mix audio across tabs, bring out dialogue and level sound while you play.'):t('Смотри видео поверх игры или документа и управляй просмотром в мини-плеере.','Keep a video above your game or document with controls in the mini player.')
 const change=id=>id==='pulse'?t('Общие режимы с Glide, синхронизация оформления через Chrome и пресеты в Hub.','Shared Glide modes, Chrome appearance sync and presets in Hub.'):t('Cinema, перемотка двойным кликом по краям, громкость колёсиком и миниатюры просмотренных кадров.','Cinema, double-click edge seeking, wheel volume and thumbnails of watched scenes.')
-const experiments=id=>id==='pulse'?t('В поле громкости нажми ↑ или ↓ для шага в 1%. С Shift шаг составит 10%.','Use ↑ or ↓ in the volume field for 1% steps. Hold Shift for 10%.'):t('Три стиля плеера и компактное окно. Выбери «Настройки сайта → Стиль Glide». Исправлен запуск фонового процесса.','Three player styles and a compact popup. Open Site settings → Glide style. Fixed background worker startup.')
+const experiments=id=>id==='pulse'?t('В поле громкости нажми ↑ или ↓ для шага в 1%. С Shift шаг составит 10%.','Use ↑ or ↓ in the volume field for 1% steps. Hold Shift for 10%.'):t('Glide 4.0 · Попробуй Cinema с кнопками по центру. В настройках выбери профиль и проверь его на видео.','Glide 4.0 · Try Cinema with centered controls. Choose a preset in settings and preview it on video.')
 const launchIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg>'
 function card(id,full=false,standalone=false){
  const pulse=id==='pulse'
@@ -84,7 +84,7 @@ function updatePage(beta){
  '<div class="actions channels">'+choices.map(([id,title])=>btn(id,title,location.hash==='#'+id?'btn primary':'btn')).join('')+'<button id="scan">'+t('Проверить снова','Refresh')+'</button></div>'+
  '<div class="grid" id="builds">'+shown.map(updateCard).join('')+'</div><button class="primary" id="apply-all" hidden>'+t('Обновить обе выбранные папки','Update both selected folders')+'</button>'+
  '<article class="after"><h2>'+t('После обновления','After updating')+'</h2><p>'+t('Обнови вкладку с видео. Если расширение не перезапустилось, открой chrome://extensions и нажми ↻ на его карточке.','Refresh the video tab. If the extension did not restart, open chrome://extensions and click ↻ on its card.')+'</p><div class="actions"><button id="copy">'+t('Копировать адрес','Copy address')+'</button>'+btn('restore',t('Проверить копию','Check a backup'))+btn('install',t('Первая установка','First install'))+'</div></article>'+
- (beta?'<article><h2>'+t('Что попробовать','Try the beta')+'</h2><p>'+t('Отключи основную версию, распакуй Beta в отдельную папку. Назначь горячие клавиши вручную.','Disable the main version and extract Beta into a separate folder. Set shortcuts manually.')+'</p>'+ids.map(id=>'<p><b>'+name(id)+'</b>　'+experiments(id)+'</p>').join('')+'<a class="btn" href="'+assets+'glide-lab/">'+t('Сравнить стили Glide','Compare Glide styles')+'</a></article>':'')
+ (beta?'<article><h2>'+t('Что попробовать','Try the beta')+'</h2><p>'+t('Отключи основную версию, распакуй Beta в отдельную папку. Назначь горячие клавиши вручную.','Disable the main version and extract Beta into a separate folder. Set shortcuts manually.')+'</p>'+ids.map(id=>'<p><b>'+name(id)+'</b>　'+experiments(id)+'</p>').join('')+link('glide-beta',t('Скачать Glide 4.0 Beta','Download Glide 4.0 Beta'))+'</article>':'')
 }
 
 function restore(){
@@ -336,7 +336,7 @@ function wire(){
 }
 const repo='https://github.com/Dvizh-Labs/Aven'
 const external=(url,title)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+' ↗</a>'
-const archive={pulse:['5.0.1','5.0.0','4.9.2'],glide:['2.0.1','2.0.0','1.5.0'],'pulse-beta':['5.1.1','5.1.0','4.10.0'],'glide-beta':['2.2.0','2.1.0','1.6.0']}
+const archive={pulse:['5.0.1','5.0.0','4.9.2'],glide:['2.0.1','2.0.0','1.5.0'],'pulse-beta':['5.1.1','5.1.0','4.10.0'],'glide-beta':['3.1.1','2.2.0','2.1.0','1.6.0']}
 function rollback(id){
  const prefix=id.endsWith('-beta')?name(id)+'-Beta':name(id)
  return '<details><summary>'+t('Предыдущие версии','Older versions')+'</summary><p>'+t('Сохрани настройки через «Экспорт». Замени файлы в той же папке и перезагрузи расширение. Старые версии могут не распознать новые настройки.','Export your settings, replace files in the same folder and reload the extension. Older versions may not recognize newer settings.')+'</p><div class="actions">'+archive[id].map(v=>'<a class="btn" download href="'+assets+'downloads/'+prefix+'-'+v+'.zip">'+v+' ↓</a>').join('')+'</div></details>'

@@ -10,11 +10,10 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.3.1' if product=='Pulse' else '3.1.1'
+   manifest['version']='5.3.1' if product=='Pulse' else '4.0.0'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
-    manifest['version_name']=manifest['version']
     for command in manifest['commands'].values():command.pop('suggested_key',None)
    else:manifest.pop('commands',None)
   folder=product+('-Beta' if beta else '')
@@ -33,9 +32,6 @@ for product in ('Pulse','Glide'):
      if f.name=='popup.js':data=data.replace(b'Aven/#updates',b'Aven/#beta')
      if f.name in ('README.txt','README.md'):data=Path('beta/README.md').read_bytes()
      if f.name=='worker.js':data=data.replace('Glide · Alt+G'.encode(),b'Glide Beta')
-     if f.name=='settings.js':
-      data=data.replace('нажми Alt + G или открой меню Glide'.encode(),'открой меню Glide'.encode()).replace(b'press Alt + G or open',b'open')
-      data=data.replace('через Alt + Shift + G'.encode(),'из меню Glide'.encode()).replace(b'via Alt + Shift + G',b'from the Glide menu')
     if f.name=='manifest.json':data=json.dumps(manifest,ensure_ascii=False,indent=2).encode()
     if beta:
      if f.name=='aven.js':data=data.replace(b'data-aven-',b'data-beta-').replace(b'data-settings',b'data-beta-settings')
@@ -59,8 +55,23 @@ document.querySelector('#num').addEventListener('keydown',event=>{
 })
 """
      if glide_beta and f.name=='player.js':(lab/'player.js').write_bytes(data.replace(b'window.documentPictureInPicture',b'previewPip').replace(b'w.close()',b'finishPreview()').replace(b'w.resizeTo(',b'resizePreview('))
-     if f.name=='settings.html':data=data.replace(b'3.0<',b'3.1 Beta<')
      if f.name=='README.txt':data=b'Beta build. Shortcuts are not preassigned. Open from the toolbar.\n'+data
+    if glide_beta:
+     ui=Path('beta/glide')
+     if f.name in ('16.png','48.png','128.png','settings.js','settings.html'):data=(ui/f.name).read_bytes()
+     if f.name=='settings.html':
+      import base64
+      data=data.replace(b'DEMO_CLIP',base64.b64encode(Path('docs/dusk.webm').read_bytes()))
+     if f.name=='settings.css':data+=b'\n'+(ui/'extra.css').read_bytes()
+     if f.name=='popup.css':data+=b'\n'+(ui/'popup.css').read_bytes()
+     if f.name=='popup.html':
+      data=data.split(b'<header>')[0]+b'<header><img width="32" height="32" src="128.png" alt="">'+data.split(b'</svg>',1)[1].replace(b'<small>Beta',b'<small>4.0 Beta')
+     if f.name=='prefs.js':data=data.replace(b'var defaults={',b'var defaults={contain:true,')
+     if f.name=='player.js':
+      anchor=b' update();progress();paintRanges()'
+      assert data.count(anchor)==1
+      data=data.replace(anchor,(ui/'cinema.js').read_bytes()+anchor)
+      data=data.replace(" choice(t('Масштаб'".encode()," const fit=choice(t('Масштаб'".encode()).replace(b' const sleep=choice',b" if(cfg.contain===false){fit.value='cover';fit.onchange()}\n const sleep=choice")
     archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
   target.write_bytes(path.read_bytes())

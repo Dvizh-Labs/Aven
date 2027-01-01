@@ -1,0 +1,9 @@
+body{width:356px;--bg:#101114;--card:#1c1e23}
+:root[data-light] body{--bg:#f5f6f8;--card:white}
+main{padding:16px}
+header small{letter-spacing:.4px;border-radius:12px}
+#source{border-radius:18px;padding:11px;background:var(--card)}
+#go{border-radius:24px;margin:12px 0;font-size:15px;min-height:46px}
+#quick,#list{border-radius:18px}
+#site{margin-top:8px}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
