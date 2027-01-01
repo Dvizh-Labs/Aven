@@ -1,5 +1,8 @@
 const $=s=>document.querySelector(s)
 let cfg,slide=0,pos=0,playing=false,tab=0
+function validKeys(s){
+ return typeof s==='string'&&/^[A-LN-Z]{3}$/.test(s)&&new Set(s).size===3
+}
 function draw(){
  const t=translate(cfg)
  document.documentElement.lang=t('ru','en')
@@ -53,12 +56,18 @@ function draw(){
    await chrome.storage.local.set({[key]:cfg[key]})
    if(['theme','language','accent','gaming','eco','profile','compact'].includes(key)){restorePanel();draw();$('#cfg-'+key).focus()}
    preview()
+   if(key==='direct'&&cfg.direct==='launch'){
+    $('[role=status]').textContent=t('Правый клик по значку → Настройки, чтобы вернуть меню','Right-click the icon → Settings to restore the menu')
+    return
+   }
    $('[role=status]').textContent=translate(cfg)('Сохранено · для следующего окна','Saved · applies to next window')
   }
  }
  let page=0
  heading(t('Оформление','Appearance'))
  field('language','Язык / Language',[['auto',t('Авто','Auto')],['ru','Русский'],['en','English']])
+ field('direct',t('Нажатие на значок Glide','Toolbar click'),[['menu',t('Открыть меню','Show menu')],['launch',t('Сразу открыть / вернуть PiP','Open / return PiP')]])
+ field('rememberSize',t('Запоминать размер Cinema по сайтам','Remember Cinema size per site'))
  field('pure',t('Режим по умолчанию','Default mode'),[['cinema','Cinema'],['pure','Pure+']])
  field('pausePure',t('Pure+ · Пауза при выходе через Chrome, включая возврат','Pure+ · Pause on Chrome exit, including return'))
  field('mediaSeek',t('Pure+ · Перемотка Media Session вместо команд сайта до перезагрузки страницы','Pure+ · Override site Media Session seek until page reload'))
@@ -83,6 +92,28 @@ function draw(){
  field('autoPiP',t('Авто-PiP · сайты с кнопкой Glide, если разрешит браузер','Auto PiP · sites with Glide button, if allowed by browser'))
  field('smartPause',t('Пауза при запуске другого видео на разрешённых сайтах','Pause on another video on allowed sites'))
  field('restore',t('Вернуть при переходе на вкладку','Return when tab becomes visible'))
+ const keyLabel=document.createElement('label'),keys=document.createElement('span')
+ keyLabel.append(t('Назад / пауза / вперёд · в Pure+ с Alt','Back / pause / forward · Alt in Pure+'),keys)
+ group.append(keyLabel)
+ keys.style.cssText='display:flex;gap:4px;flex:none'
+ const actions=[t('Назад','Back'),t('Пауза','Pause'),t('Вперёд','Forward')]
+ actions.forEach((action,i)=>{
+  const key=document.createElement('select')
+  key.id='key-'+i;key.ariaLabel=action
+  key.style.cssText='padding:7px 3px;width:42px;max-width:none'
+  for(const letter of 'ABCDEFGHIJKLNOPQRSTUVWXYZ')key.add(new Option(letter,letter))
+  key.value=cfg.keymap[i]
+  key.onchange=async()=>{
+   const letters=[...cfg.keymap],other=letters.indexOf(key.value)
+   if(other!==-1)letters[other]=letters[i]
+   letters[i]=key.value
+   cfg.keymap=letters.join('')
+   Array.from(keys.children).forEach((el,k)=>el.value=letters[k])
+   await chrome.storage.local.set({keymap:cfg.keymap})
+   $('[role=status]').textContent=t('Сохранено · для следующего окна','Saved · applies to next window')
+  }
+  keys.append(key)
+ })
  field('step',t('Шаг перемотки, с','Seek step, s'),[5,10,15,30])
  field('edgeSeek',t('Двойной клик по краям для перемотки','Double-click edges to seek'))
  field('wheel',t('Шаг громкости колёсиком','Volume wheel step'),[[0,t('Выкл','Off')],...[1,2,5,10].map(n=>[n,n+'%'])])
@@ -173,13 +204,13 @@ function restorePanel(){
    if(f.size>512000)throw Error()
    const {app,schema,data}=JSON.parse(await f.text())
    if(app!=='Glide'||schema!==1||!data||typeof data.sites!=='object'||Array.isArray(data.sites))throw Error()
-   const allowed={skin:['classic','cinema','floating'],wheel:[0,1,2,5,10],profile:['normal','cinema','game'],captionSize:[75,100,125,150,175],captionColor:['white','gold','cyan'],captionPos:[85,65,20],captionBg:['dark','black','clear'],width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
-   const valid=(k,v)=>allowed[k]?.includes(v)??(typeof defaults[k]==='boolean'&&typeof v==='boolean')
+   const allowed={direct:['menu','launch'],skin:['classic','cinema','floating'],wheel:[0,1,2,5,10],profile:['normal','cinema','game'],captionSize:[75,100,125,150,175],captionColor:['white','gold','cyan'],captionPos:[85,65,20],captionBg:['dark','black','clear'],width:[320,400,480,560,640,800],step:[5,10,15,30],delay:[1,1.5,2.2,3,5],language:['auto','ru','en'],theme:['auto','light','dark'],accent:['mint','iris']}
+   const valid=(k,v)=>k==='keymap'?validKeys(v):allowed[k]?.includes(v)??(typeof defaults[k]==='boolean'&&typeof v==='boolean')
    const next={sites:{}}
    for(const k of Object.keys(defaults)){if(!Object.hasOwn(data,k)){next[k]=defaults[k];continue}if(!valid(k,data[k]))throw Error();next[k]=data[k]}
    for(const [domain,profile] of Object.entries(data.sites)){
     if(!/^[a-z0-9.-]+$/i.test(domain)||Object.hasOwn(Object.prototype,domain)||typeof profile!=='object'||Array.isArray(profile))throw Error()
-    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width','profile','autoPiP','pure'].includes(k)||!valid(k,v))throw Error()
+    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width','profile','autoPiP','pure','rememberSize'].includes(k)||!valid(k,v))throw Error()
     next.sites[domain]=profile
    }
    if(!confirm(t('Заменить настройки Glide?','Replace Glide settings?')))return

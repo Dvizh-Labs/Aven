@@ -28,18 +28,29 @@ async function inspectVideo(action,value){
  const pip=!!globalThis.glideSession&&!globalThis.glideSession.closed
  const v=pip?globalThis.glideSession.document.querySelector('video'):globalThis.glidePure?.v||document.pictureInPictureElement||[...document.querySelectorAll('video')].filter(v=>v.videoWidth&&!v.ended).sort((a,b)=>a.paused-b.paused||b.videoWidth-a.videoWidth)[0]
  if(!v)return
+ const stream=!Number.isFinite(v.duration)||!!document.querySelector('.html5-video-player.ytp-live,.ytp-live.ytp-live-active,[data-a-target="player-overlay-live-indicator"]')
+ const end=stream&&v.seekable.length?v.seekable.end(v.seekable.length-1):0
+ if(action==='live'&&end>0){v.currentTime=Math.max(v.seekable.start(v.seekable.length-1),end-.4);await v.play()}
  let img
  if(action==='toggle')v.paused?await v.play():v.pause()
- if(Number.isFinite(v.duration)&&Number.isFinite(value)){
+ if(!stream&&Number.isFinite(value)){
   if(action==='jump')v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+value))
   if(action==='seek')v.currentTime=Math.max(0,Math.min(v.duration,v.duration*value))
  }
  if(action==='preview')try{
+  if(v.mediaKeys)throw Error('Protected video')
   const c=document.createElement('canvas');c.width=420;c.height=Math.max(1,Math.min(720,Math.round(420*v.videoHeight/v.videoWidth)))
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.75)
  }catch{}
+ if(!img&&action==='preview'){
+  const art=v.poster||document.querySelector('meta[property="og:image"]')?.content
+  if(art)try{
+   const u=new URL(art,location.href)
+   if(u.origin===location.origin&&u.protocol==='https:')img=u.href
+  }catch{}
+ }
  const pure=!!(globalThis.glidePure||document.pictureInPictureElement)
- return {pip:pip||pure,pure,img,paused:v.paused,time:v.currentTime,duration:Number.isFinite(v.duration)?v.duration:0}
+ return {pip:pip||pure,pure,img,paused:v.paused,time:v.currentTime,duration:stream?0:v.duration,stream,lag:end?Math.max(0,end-v.currentTime):null}
 }
 async function init(){
  const ext=chrome
@@ -101,7 +112,7 @@ async function init(){
     for(const [k,label] of choices){
      const opt=item(list,label,async()=>{
       if(key==='skin'){cfg.skin=k;await ext.storage.local.set({skin:k})}
-      else{local[key]=k;await save()}
+      else{local[key]=k;if(key==='width')await ext.storage.local.remove('size:'+host);await save()}
       render();site()
      })
      if(k===value)opt.append(icon('tick'))
@@ -117,15 +128,31 @@ async function init(){
    if(await access(on)){if(!on){local.autoPiP=false;await save()}render();site()}
   })
   field('profile',t('Изображение','Picture'),[['normal',t('Стандарт','Standard')],['cinema',t('Кино','Cinema')],['game',t('Игра','Game')]])
+  toggle(list,t('Запоминать размер Cinema','Remember Cinema size'),local.rememberSize??cfg.rememberSize,async on=>{
+   local.rememberSize=on
+   if(!on)await ext.storage.local.remove('size:'+host)
+   await save();site()
+  })
   field('width',t('Ширина','Width'),[320,400,480,560,640,800].map(n=>[n,n+' px']))
   field('step',t('Перемотка','Seek'),[5,10,15,30].map(n=>[n,n+t(' с',' s')]))
-  item(list,t('Сбросить для сайта','Reset this site'),async()=>{for(const k of Object.keys(local))delete local[k];await save();render();front()})
+  item(list,t('Сбросить для сайта','Reset this site'),async()=>{for(const k of Object.keys(local))delete local[k];await ext.storage.local.remove('size:'+host);await save();render();front()})
  }
  $('#keys').append(icon('gear'));$('#keys').ariaLabel=t('Все настройки','All settings')
  $('#keys').onclick=()=>ext.runtime.openOptionsPage()
  $('#site').append(icon('sliders'),t('Настройки сайта','Site settings'),icon('right'));$('#site').onclick=site
  $('#host').textContent=host||'Chrome'
  $('#name').textContent=tab.title||host
+ const favicon=$('#favicon')
+ if(tab.favIconUrl&&/^(https:|data:image)/.test(tab.favIconUrl)){
+  favicon.referrerPolicy='no-referrer';favicon.onload=()=>favicon.hidden=false;favicon.src=tab.favIconUrl
+ }
+ function cover(img){
+  if(!img)return
+  const picture=new Image()
+  picture.referrerPolicy='no-referrer';picture.alt=''
+  picture.onload=()=>$('#thumb').replaceChildren(picture)
+  picture.src=img
+ }
  $('#thumb').append(icon('video'))
  document.documentElement.lang=t('ru','en')
  function tool(id,key,title){
@@ -156,6 +183,18 @@ async function init(){
    $(id).title=pure?t('Окно Chrome без постоянной панели','Chrome video window'):t('Плеер с управлением Glide','Glide controls')
   }
   const active=current?.pip
+  root.toggleAttribute('data-empty',!current)
+  $('#active').hidden=!active
+  $('#active').textContent=active?(current.pure?'Pure+':'Cinema'):''
+  $('#live').hidden=!current?.stream
+  if(current?.stream){
+   const lag=Math.floor(current.lag||0)
+   $('#live').textContent=lag>3?t('К эфиру · −','Go live · −')+lag+t(' с',' s'):'● LIVE'
+   $('#live').disabled=current.lag==null||lag<4
+  }
+  $('#go').hidden=!current
+  $('#modes').hidden=!current
+  $('#mix').hidden=!current||!$('#level').textContent
   $('#pure').disabled=$('#cinema').disabled=!valid||(!current&&videos.length>0)
   const switchMode=active&&current.pure!==mode()
   const label=!current?t('Выбрать видео','Select video'):switchMode?t('Переключить на ','Switch to ')+(mode()?'Pure+':'Cinema'):active?t('Вернуть во вкладку','Return to tab'):t('Открыть ','Open ')+(mode()?'Pure+':'Cinema')
@@ -184,10 +223,11 @@ async function init(){
   reading=true
   try{
    const state=await control(action,value)
-   if(!state){current=null;display();return}
+   if(!state){if(current){current=null;display();$('#thumb').replaceChildren(icon('video'))}return}
    const changed=!current||current.paused!==state.paused||current.pip!==state.pip||current.pure!==state.pure||!!current.duration!==!!state.duration
+   if(!current)control('preview').then(r=>cover(r?.img)).catch(()=>{})
    current=state
-   if(changed||action!=='read')display()
+   if(changed||action!=='read'||state.stream)display()
    else if(state.duration&&!$('#seek').matches(':active')){
     $('#elapsed').textContent=Math.floor(state.time/60)+':'+String(Math.floor(state.time%60)).padStart(2,'0')
     $('#seek').value=1000*state.time/state.duration
@@ -200,6 +240,7 @@ async function init(){
   if(mode()===pure)return
   local.pure=pure;display();await save()
  }
+ $('#live').onclick=()=>refresh('live')
  $('#play').onclick=()=>refresh('toggle')
  $('#prev').onclick=()=>refresh('jump',-step)
  $('#next').onclick=()=>refresh('jump',step)
@@ -208,11 +249,12 @@ async function init(){
  $('#go').onclick=async()=>{
   if(!current)return $('#source').click()
   try{
+   $('#go').disabled=true
    const options={...await configFor(host),pure:mode()}
    options.switchMode=!!current.pip&&current.pure!==mode()
    const [r]=await ext.scripting.executeScript({target:{tabId:tab.id},func:glidePlayer,args:[false,options]})
    if(r?.result)msg.textContent=r.result;else window.close()
-  }catch{msg.textContent=t('Открой вкладку с видео','Open a video tab')}
+  }catch{msg.textContent=t('Открой вкладку с видео','Open a video tab')}finally{$('#go').disabled=false}
  }
  $('#source i').append(icon('right'))
  $('#source').onclick=()=>{
@@ -227,7 +269,7 @@ async function init(){
  document.onkeydown=e=>{
   if(!$('#inner').hidden){if(e.key==='Escape'){e.preventDefault();$('#back').click()}return}
   if(e.altKey||e.ctrlKey||e.metaKey||!current)return
-  const target=({KeyJ:'#prev',KeyK:'#play',KeyL:'#next'})[e.code]
+  const target=['#prev','#play','#next'][cfg.keymap.indexOf(e.code.replace(/^Key/,''))]
   if(target&&!$(target).hidden){e.preventDefault();$(target).click()}
  }
  render()
@@ -242,11 +284,22 @@ async function init(){
    videos.push(page)
    if(!here)return
    current=r.result
-   if(current.img){$('#thumb').replaceChildren();$('#thumb').style.backgroundImage='url("'+current.img+'")'}
+   cover(current.img)
   }catch{}
  }))
+ const others=videos.filter(page=>page.id!==tab.id)
+ const strip=$('#tabs')
+ strip.hidden=!others.length
+ for(const page of others.sort((a,b)=>b.lastAccessed-a.lastAccessed)){
+  const btn=document.createElement('button')
+  btn.append(icon('video'),Object.assign(document.createElement('span'),{textContent:page.title||new URL(page.url).hostname}))
+  btn.title=t('Перейти · ','Switch tab · ')+page.title
+  btn.onclick=async()=>{try{await ext.tabs.update(page.id,{active:true});window.close()}catch{btn.remove()}}
+  strip.append(btn)
+ }
+ $('#source').title=t('Открыть PiP из вкладки','Open PiP from a tab')
  display()
- if(current){
+ if(valid){
   setInterval(()=>{if(!document.hidden&&!$('#front').hidden)refresh()},900)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
   const mix=async vol=>{
@@ -259,7 +312,7 @@ async function init(){
   }
   $('#pulse').oninput=e=>$('#level').textContent=e.target.value+'%'
   $('#pulse').onchange=e=>mix(+e.target.value)
-  await mix(null)
+  if(current)await mix(null)
  }
 }
 init().catch(()=>$('#msg').textContent='Glide · Reload / Перезагрузи расширение')

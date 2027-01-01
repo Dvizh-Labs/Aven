@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.3.1' if product=='Pulse' else '4.1.0'
+   manifest['version']='5.3.1' if product=='Pulse' else '4.3.0'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
@@ -62,8 +62,16 @@ document.querySelector('#num').addEventListener('keydown',event=>{
       data=data.replace(b'DEMO_CLIP',base64.b64encode(Path('docs/dusk.webm').read_bytes()))
      if f.name=='settings.css':data+=b'\n'+(ui/'extra.css').read_bytes()
      if f.name=='popup.css':data+=b'\n'+(ui/'popup.css').read_bytes()
-     if f.name in ('popup.html','popup.js'):data=(ui/f.name).read_bytes()
-     if f.name=='prefs.js':data=data.replace(b'var defaults={',b'var defaults={pure:false,pausePure:true,mediaSeek:false,contain:true,')
+     if f.name in ('popup.html','popup.js','overlay.js'):data=(ui/f.name).read_bytes()
+     if f.name=='worker.js':data+=b'\n'+(ui/'action.js').read_bytes()
+     if f.name=='prefs.js':
+      data=data.replace(b'var defaults={',b"var defaults={direct:'menu',keymap:'JKL',rememberSize:false,pure:false,pausePure:true,mediaSeek:false,contain:true,")
+      data=data.replace(b'return {...cfg,...cfg.sites[host],sites:undefined}',b'''const result={...cfg,...cfg.sites[host],sites:undefined}
+ if(result.rememberSize&&!chrome.extension?.inIncognitoContext){
+  const key='size:'+host
+  result.windowSize=(await chrome.storage.local.get(key))[key]
+ }
+ return result''')
      if f.name=='player.js':
       def patch(old,new):
        global data
@@ -92,9 +100,44 @@ document.querySelector('#num').addEventListener('keydown',event=>{
   try{await openPure()}catch(err){promptUser(err)}
   return
  }''')
+      patch(b'  await closed','''  await Promise.race([closed,new Promise(resolve=>setTimeout(resolve,800))])
+  if(video&&video.ownerDocument!==doc)return t('Glide: повтори переключение','Glide: try switching again')'''.encode())
+      patch(b' const home=v.ownerDocument',b''' if(!cfg.automatic)globalThis.glideDismissed=null
+ const home=v.ownerDocument''')
+      patch(b'  const playing=(returning',b'''  if(!returning)globalThis.glideDismissed=v
+  const playing=(returning''')
+      patch(b'  const ratio=v.videoWidth/v.videoHeight',b'''  const ratio=v.videoWidth/v.videoHeight||16/9''')
+      patch(b'  w=await window.documentPictureInPicture.requestWindow({width,height:Math.min(650,Math.round(width/ratio)),',b'''  const saved=cfg.rememberSize&&cfg.windowSize
+  const size=saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height)?
+   {width:Math.max(180,Math.min(saved.width,screen.availWidth-24)),height:Math.max(100,Math.min(saved.height,screen.availHeight-80))}:
+   {width,height:Math.min(650,Math.round(width/ratio))}
+  w=await window.documentPictureInPicture.requestWindow({...size,''')
+      start=data.index(b' const tracks=Array.from(v.textTracks)')
+      end=data.index(b' const rt=',start)
+      data=data[:start]+(ui/'captions.js').read_bytes()+data[end:]
+      patch(b" tracks.forEach(track=>track.addEventListener('cuechange',positionCues,{signal:abort.signal}))",b'')
+      start=data.index(b' const channel=location.pathname')
+      end=data.index(b" style.textContent+='.chat video",start)
+      data=data[:start]+(ui/'twitch.js').read_bytes()+data[end:]
+      patch(b" const badge=add('strong',header)",b" const badge=add('button',header)")
+      patch(b' const stats=add',b''' badge.onclick=()=>{live.click();if(v.paused)v.play().catch(()=>{});wake()}
+ badge.title=live.textContent
+ const stats=add''')
+      patch(b'  badge.hidden=!stream',b'''  badge.hidden=!stream
+  if(stream){
+   const lag=v.seekable.length?Math.floor(v.seekable.end(v.seekable.length-1)-v.currentTime):0
+   const text=lag>3?'LIVE -'+lag+'s':'LIVE'
+   if(badge.textContent!==text)badge.textContent=text
+   badge.disabled=!v.seekable.length
+  }''')
+      patch(b"if(e.code==='KeyJ'||e.code==='KeyL'||e.code==='KeyK'){",b'''if(e.ctrlKey||e.altKey||e.metaKey)return
+  const mediaKey=cfg.keymap.indexOf(e.code.replace(/^Key/,''))
+  if(mediaKey>=0){''')
+      patch(b"if(e.code==='KeyK')toggle()",b"if(mediaKey===1){if(!e.repeat)toggle()}")
+      patch(b"else jump(e.code==='KeyJ'?-5:5)",b"else jump(mediaKey===0?-cfg.step:cfg.step)")
       anchor=b' update();progress();paintRanges()'
       assert data.count(anchor)==1
-      data=data.replace(anchor,(ui/'cinema.js').read_bytes()+anchor)
+      data=data.replace(anchor,(ui/'window.js').read_bytes()+(ui/'cinema.js').read_bytes()+anchor)
       data=data.replace(" choice(t('Масштаб'".encode()," const fit=choice(t('Масштаб'".encode()).replace(b' const sleep=choice',b" if(cfg.contain===false){fit.value='cover';fit.onchange()}\n const sleep=choice")
     archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
