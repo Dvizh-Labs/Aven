@@ -15,7 +15,7 @@
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
-## [Aven Web 4.0](https://dvizh-labs.github.io/Aven/)
+## [Aven Web 5.0](https://dvizh-labs.github.io/Aven/)
 
 [Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
 
@@ -24,6 +24,10 @@
 [Pulse Beta 5.3.1](downloads/Pulse-Beta-5.3.1.zip?raw=true) · [Glide Beta 3.1.1](downloads/Glide-Beta-3.1.1.zip?raw=true)
 
 [Сравнить три стиля Glide Beta в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
+
+## Aven ID · закрытый тест
+
+В [Hub](https://dvizh-labs.github.io/Aven/#hub) раскрой Aven ID. Письма доступны команде проекта. Открой последнюю ссылку в том же браузере. При перезагрузке страницы потребуется войти заново. Копии Pulse, Glide и пресетов сохраняются вручную и могут содержать адреса сайтов.
 
 ## Обновление без ручной распаковки
 

@@ -318,7 +318,7 @@ function feedback(){
 function labs(){
  return page('Dvizh Labs',t('Мы делаем бесплатные расширения с открытым кодом для тех, кто смотрит видео, играет и работает в одном браузере.','We build free, open-source extensions for watching, playing and working in one browser.'))+
  '<div class="actions">'+external(repo,'GitHub')+btn('changes',t('Что нового','What’s new'))+'</div><article><h2>'+t('План развития','Roadmap')+'</h2>'+
- [[t('Доступно','Available'),'Pulse '+builds.pulse.version+' · Glide '+builds.glide.version+' · Aven Web 5.0'],[t('Тестируем','Testing'),t('Авто-PiP, чат Twitch и Mini Pulse','Auto PiP, Twitch chat and Mini Pulse')],[t('В планах','Planned'),t('Необязательный Aven ID, синхронизация настроек, общие пресеты','Optional Aven ID, synced settings and shared presets')]].map(([stage,text])=>'<div class="milestone"><strong>'+stage+'</strong><p>'+text+'</p></div>').join('')+'</article>'+feedback()
+ [[t('Доступно','Available'),'Pulse '+builds.pulse.version+' · Glide '+builds.glide.version+' · Aven Web 5.0'],[t('Тестируем','Testing'),t('Aven ID, авто-PiP, чат Twitch и Mini Pulse','Aven ID, Auto PiP, Twitch chat and Mini Pulse')],[t('В планах','Planned'),t('Синхронизация настроек, общие пресеты','Synced settings and shared presets')]].map(([stage,text])=>'<div class="milestone"><strong>'+stage+'</strong><p>'+text+'</p></div>').join('')+'</article>'+feedback()
 }
 function wireExtra(){
  if($('#library'))mountLibrary($('#library'))

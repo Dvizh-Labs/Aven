@@ -1,11 +1,17 @@
-# Aven ID · optional deployment
+# Dvizh Labs · Aven ID
 
-Disabled until an Aven project is configured. Apply aven.sql in its SQL editor.
-Enable email OTP with a template containing {{ .Token }} for sign-up and login.
-Test that anonymous clients cannot read or write and that two test users cannot
-read, overwrite or delete each other's entries. Test sign-in, upsert and deletion.
-In docs/hub.js set avenCloud to {url:'https://PROJECT.supabase.co',key:'sb_publishable_…'}.
-Never commit a service role key, database credentials or user tokens.
-Sessions stay in page memory. Backups may contain site names and are not end-to-end
-encrypted. Each account has a single replaceable entry per product plus one preset list.
-This is manual cloud transfer. Optional browser sync uses chrome.storage.sync separately.
+One project for the Aven Hub, Pulse and Glide. Minigames remains separate.
+For a fresh database run aven.sql followed by dvizh.sql once.
+Run tests/isolation.sql as a rollback-only integration check.
+
+Set Site URL to https://dvizh-labs.github.io/Aven/ and use the standard
+confirmation and Magic Link templates with the confirmation URL. Open the
+latest link in the requesting browser. Test registration and returning login.
+Configure SMTP before opening email delivery to the public.
+
+Hub keeps the session in memory. Each account can manually replace one backup
+per extension and one preset list. Backups may include site names and are
+not end-to-end encrypted. Browser sync remains independent.
+
+Profiles and feedback are private. Only administrators grant beta invitations.
+The beta table does not restrict existing public ZIP downloads.

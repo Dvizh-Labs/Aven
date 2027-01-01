@@ -22,8 +22,14 @@ document.addEventListener('click',e=>{
  },1800)
 })
 // Only a public project URL and publishable key belong here.
-const avenCloud=null
+const avenCloud={"url":"https://sfibjgerhoqcxflmnntz.supabase.co","key":"sb_publishable_fqnD8W2A2YV2L5Gc83d3_w_2mb8Lwpi"}
 let avenSession
+const loginKey='aven.pkce.v1'
+const base64url=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+const callback=new URLSearchParams(location.search)
+let loginCode=callback.get('code')
+let loginFailed=callback.has('error')||location.hash.startsWith('#error=')
+if(loginCode||loginFailed)history.replaceState(null,'',location.pathname+'#hub')
 function mountLibrary(box){
  const add=(tag,text,parent=box)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
  const field=(parent,hint,type='text')=>{
@@ -33,7 +39,7 @@ function mountLibrary(box){
  const act=(parent,text,fn)=>{
   const b=add('button',text,parent)
   b.onclick=async()=>{b.disabled=true;note.textContent=''
-   try{await fn()}catch{note.textContent=t('Не удалось выполнить. Проверь данные и подключение.','Check your input and connection.')}finally{b.disabled=false}}
+   try{await fn()}catch(err){note.textContent=err?.hint||t('Не удалось выполнить. Проверь данные и подключение.','Check your input and connection.')}finally{b.disabled=false}}
  }
  const presets=add('details','')
  add('summary',t('Пресеты Pulse','Pulse presets'),presets)
@@ -65,13 +71,22 @@ function mountLibrary(box){
   title.value=code.value=''
  })
  if(!avenCloud)return
+ const fail=(ru,en)=>{throw Object.assign(new Error(),{hint:t(ru,en)})}
  const account=add('details','')
  add('summary','Aven ID',account)
  async function request(path,method='GET',body){
   const key=avenCloud.key,headers={apikey:key,'Content-Type':'application/json'}
   if(method==='POST'&&path.startsWith('/rest/'))headers.Prefer='resolution=merge-duplicates'
   if(avenSession)headers.Authorization='Bearer '+avenSession.access_token
-  const response=await fetch(avenCloud.url+path,{method,headers,body:JSON.stringify(body),cache:'no-store'})
+  const current=avenSession
+  const response=await fetch(avenCloud.url+path,{method,headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)})
+  if(current!==avenSession)throw Error()
+  if(response.status===429)fail('Слишком много запросов. Подожди перед повтором.','Too many requests. Wait before trying again.')
+  if(response.status===401&&path.startsWith('/rest/')){
+   avenSession=null;panel()
+   fail('Сессия закончилась. Войди заново.','Session expired. Sign in again.')
+  }
+  if(!response.ok&&path==='/auth/v1/verify')fail('Проверь код или запроси новый.','Check the code or request a new one.')
   if(!response.ok)throw Error()
   const text=await response.text()
   if(text)return JSON.parse(text)
@@ -80,18 +95,59 @@ function mountLibrary(box){
  function panel(){
   while(account.children.length>1)account.lastChild.remove()
   if(!avenSession){
-   const email=field(account,'Email','email'),pin=field(account,t('Код из письма','Email code'))
-   act(account,t('Получить код','Email code'),async()=>{
-    await request('/auth/v1/otp','POST',{email:email.value.trim(),create_user:true})
-    note.textContent=t('Проверь почту','Check your inbox')
-   })
-   act(account,t('Войти','Sign in'),async()=>{
-    avenSession=await request('/auth/v1/verify','POST',{type:'email',email:email.value.trim(),token:pin.value.trim()})
-    panel()
+   add('p',t('Закрытый тест для команды Dvizh Labs. Открой ссылку из письма в этом же браузере. После перезагрузки потребуется войти снова.','Dvizh Labs team preview. Open the email link in this browser. Reloading signs you out.'),account)
+   const email=field(account,'Email','email')
+   email.required=true;email.autocomplete='email'
+   act(account,t('Получить ссылку','Send sign-in link'),async()=>{
+    if(!email.reportValidity())return
+    const verifier=base64url(crypto.getRandomValues(new Uint8Array(48)))
+    const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))))
+    const previous=localStorage.getItem(loginKey)
+    localStorage.setItem(loginKey,JSON.stringify({verifier,at:Date.now()}))
+    try{
+     await request('/auth/v1/otp','POST',{email:email.value.trim(),create_user:true,code_challenge:challenge,code_challenge_method:'s256'})
+    }catch(err){
+     if(localStorage.getItem(loginKey)?.includes(verifier)){
+      if(previous)localStorage.setItem(loginKey,previous)
+      else localStorage.removeItem(loginKey)
+     }
+     throw err
+    }
+    note.textContent=t('Проверь почту. Используй последнюю ссылку.','Check your inbox. Use the latest link.')
    });return
   }
   add('p',avenSession.user.email,account)
-  act(account,t('Выйти','Sign out'),async()=>{try{await request('/auth/v1/logout','POST')}finally{avenSession=null;panel()}})
+  act(account,t('Выйти','Sign out'),async()=>{try{await request('/auth/v1/logout?scope=local','POST')}finally{avenSession=null;panel()}})
+  const profile=add('details','',account)
+  add('summary',t('Профиль и бета-доступ','Profile and beta access'),profile)
+  const nick=field(profile,t('Имя','Name'))
+  nick.maxLength=40
+  const access=add('p','',profile)
+  const session=avenSession
+  const loadProfile=async()=>{
+   const [names,products]=await Promise.all([request('/rest/v1/aven_profiles?select=display_name'),request('/rest/v1/aven_beta?select=product')])
+   if(session!==avenSession)return
+   if(!nick.value)nick.value=names[0]?.display_name||''
+   access.textContent='Beta · '+(products.map(r=>r.product).join(', ')||t('нет приглашений','no invitations'))
+  }
+  profile.ontoggle=()=>{if(profile.open)loadProfile().catch(e=>note.textContent=e.hint||t('Профиль недоступен','Profile unavailable'))}
+  act(profile,t('Сохранить имя','Save name'),async()=>{
+   if(!nick.value.trim())return nick.focus()
+   await request('/rest/v1/aven_profiles?on_conflict=owner','POST',{owner:session.user.id,display_name:nick.value.trim()})
+   note.textContent=t('Имя сохранено','Name saved')
+  })
+  const feedback=add('details','',account)
+  add('summary',t('Оставить отзыв','Leave feedback'),feedback)
+  const product=add('select','',feedback)
+  product.setAttribute('aria-label',t('Продукт','Product'))
+  for(const item of ['Web','Pulse','Glide'])add('option',item,product)
+  const msg=field(feedback,t('Твой отзыв','Your feedback'))
+  msg.maxLength=2000
+  act(feedback,t('Отправить','Send'),async()=>{
+   if(!msg.value.trim())return msg.focus()
+   await request('/rest/v1/aven_feedback','POST',{product:product.value,message:msg.value.trim()})
+   msg.value='';note.textContent=t('Спасибо за отзыв!','Thanks for your feedback!')
+  })
   add('p',t('Загрузка заменяет прошлую копию. В JSON могут быть адреса сайтов. Скачанный файл импортируй в настройках расширения.','Uploads replace the previous copy. JSON may include site addresses. Import the downloaded file in extension settings.'),account)
   const file=field(account,'JSON','file');file.accept='.json'
   const save=async(app,payload)=>{
@@ -109,7 +165,9 @@ function mountLibrary(box){
   for(const app of ['Pulse','Glide','Presets']){
    const path=route+'?app=eq.'+app
    act(account,'↓ '+app,async()=>{
-    const [{payload}]=await request(path)
+    const rows=await request(path)
+    if(!rows.length)fail('Для '+app+' пока нет копии.','No backup for '+app+' yet.')
+    const {payload}=rows[0]
     if(app==='Presets'){
      if(!Array.isArray(payload)||!payload.every(row=>Array.isArray(row)&&typeof row[0]==='string'&&/^P49-[\w-]{34}$/.test(row[1])))throw Error()
      if(confirm(t('Заменить местные пресеты?','Replace local presets?'))){localStorage.setItem('aven.codes',JSON.stringify(payload));saved.splice(0,saved.length,...payload);draw()}
@@ -121,4 +179,20 @@ function mountLibrary(box){
   }
  }
  panel()
+ if(loginCode||loginFailed){
+  const code=loginCode
+  loginCode=null;loginFailed=false
+  account.open=true
+  account.scrollIntoView({block:'center'})
+  const finish=async()=>{
+   const pending=JSON.parse(localStorage.getItem(loginKey)||'null')
+   if(!code||!pending?.verifier||Date.now()-pending.at>3600000)throw Error()
+   const session=await request('/auth/v1/token?grant_type=pkce','POST',{auth_code:code,code_verifier:pending.verifier})
+   if(!session?.access_token||!session.user?.id)throw Error()
+   localStorage.removeItem(loginKey)
+   avenSession=session;panel()
+   note.textContent=t('Вход выполнен','Signed in')
+  }
+  finish().catch(()=>note.textContent=t('Ссылка недействительна. Запроси новую и открой в этом же браузере.','Invalid link. Request a new one and open it in this browser.'))
+ }
 }
