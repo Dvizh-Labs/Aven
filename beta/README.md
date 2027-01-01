@@ -1,4 +1,12 @@
-# Glide Beta 4.3.0
+# Glide Beta 4.5.0
+
+**Mini Pulse · Pulse Beta 5.4 + Glide Beta 4.5**
+
+В Aven Hub нажми «Связать Pulse и Glide». Включи Pulse на нужной вкладке. В меню Glide или Cinema → ••• → Mini Pulse можно менять громкость, выключать звук и выбирать Ровно, Бас, Речь или Ночь. Управление доступно только для уже активной вкладки Pulse. В приватном окне Mini Pulse отключён.
+
+В Hub можно включить синхронизацию светлой, тёмной или системной темы. Сначала применяется тема Glide. Профиль «Игра» включает Pure+, экономию и приглушение Pulse. «Кино» выбирает Cinema и восстанавливает предыдущее приглушение. Настройки отдельных сайтов важнее общих. Новые параметры Glide применяются при следующем открытии окна.
+
+Pair both betas in Aven Hub and start Pulse on the same tab. Open Glide or Cinema → ••• → Mini Pulse to adjust volume, mute or select an EQ preset. Theme sync is optional and starts with the Glide theme. Game mode enables Pure+ and Pulse ducking. Cinema restores previous ducking. Site overrides take priority.
 
 В настройках выбери действие значка. Чтобы вернуть меню после включения прямого запуска, нажми правой кнопкой на значок → Настройки. Включи запоминание размера Cinema отдельно для сайта или для всех сайтов. При наличии дорожек HTML5 нажми CC для переключения субтитров. На трансляции нажми LIVE, чтобы вернуться к эфиру. В маленьком окне Twitch чат открывается отдельно. Полоса под плеером показывает другие доступные вкладки с видео.
 

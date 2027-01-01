@@ -20,8 +20,8 @@ with sync_playwright() as p:
  t.on('pageerror',lambda err:errors.append(str(err)))
  t.add_init_script("""window.showDirectoryPicker=async()=>window.chosen
  document.addEventListener('DOMContentLoaded',()=>{
- document.documentElement.setAttribute('data-beta-pulse','5.1.0')
- document.documentElement.setAttribute('data-beta-glide','4.1.0')
+ document.documentElement.setAttribute('data-beta-pulse','5.3.1')
+ document.documentElement.setAttribute('data-beta-glide','4.3.0')
  })""")
  t.goto(url+'#beta')
  t.wait_for_timeout(500)
@@ -49,7 +49,7 @@ with sync_playwright() as p:
   t.click('[data-folder="'+id+'"] .pick')
   t.wait_for_function("!FolderUpdates.busy()")
   assert not errors,errors
- make('g','Glide-Beta-4.1.0.zip')
+ make('g','Glide-Beta-4.3.0.zip')
  orig=snapshot('g')
  choose('pulse-beta','g')
  assert 'manifest.json' in t.inner_text('[data-folder=pulse-beta] .message')
@@ -80,5 +80,11 @@ with sync_playwright() as p:
  expected=files(catalog['glide-beta']['file'])|{'mine.txt':'YWJj'}
  assert snapshot('g')==expected,t.inner_text('[data-folder=glide-beta] .message')
  assert not errors,errors
- print('4.1.0 to',catalog['glide-beta']['version'],'OK')
+ make('p','Pulse-Beta-5.3.1.zip')
+ choose('pulse-beta','p')
+ t.click('[data-folder=pulse-beta] .review button')
+ t.wait_for_function("!FolderUpdates.busy()")
+ assert snapshot('p')==files(catalog['pulse-beta']['file'])|{'mine.txt':'YWJj'}
+ assert not errors,errors
+ print('4.3.0 to',catalog['glide-beta']['version'],'and 5.3.1 to',catalog['pulse-beta']['version'],'OK')
  b.close()

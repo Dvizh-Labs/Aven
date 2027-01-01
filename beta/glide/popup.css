@@ -9,15 +9,20 @@ header button{color:var(--muted);background:var(--card);border-radius:10px}
 #thumb{width:53px;height:38px;background-color:#84888924;border-radius:10px;color:var(--mint)}
 .text{flex:1}
 .text strong{font-size:14px}
-#transport,#timeline,#mix,#modes{display:flex;align-items:center}
+#transport,#timeline,#modes{display:flex;align-items:center}
 #transport{justify-content:center;gap:25px;margin:15px 0 12px}
 #transport button{position:relative;justify-content:center;height:42px;width:42px;padding:0;border-radius:50%}
 #transport svg{width:33px;height:33px;stroke-width:1.45}
 #transport span{position:absolute;font:650 10px system-ui}
 #transport #play{width:58px;height:58px;color:var(--bg);background:var(--mint)}
 #play svg{width:25px;height:25px;fill:currentColor}
-#timeline,#mix{gap:10px;font:500 12px system-ui;font-variant-numeric:tabular-nums;color:var(--muted)}
-#mix{margin-top:9px}
+#timeline{gap:10px;font:500 12px system-ui;font-variant-numeric:tabular-nums;color:var(--muted)}
+#mix{display:block;font-variant-numeric:tabular-nums}
+body:has(#mix:not([hidden])) #transport{margin:8px 0}
+body:has(#mix:not([hidden])) #quick .item{height:37px}
+body:has(#mix:not([hidden])) #site{height:32px}
+#mix .mpRow button{font-size:12px}
+
 input{min-width:0;flex:1;cursor:pointer;accent-color:var(--mint);height:14px;margin:0}
 #empty{text-align:center;font-size:13px;color:var(--muted);padding:16px 0 5px}
 #modes{margin:11px 0 9px;background:var(--card);border-radius:13px;padding:3px;gap:3px}

@@ -33,7 +33,7 @@
  document.addEventListener('emptied',e=>{if(e.target===globalThis.glideDismissed)globalThis.glideDismissed=null},true)
  function hide(){host?.remove();video=null}
  function hover(e){
-  if(!cfg||!chrome.runtime?.id)return
+  if(!cfg||!chrome.runtime?.id||document.hidden||globalThis.glideSession||globalThis.glidePure)return
   if(e.target===host){clearTimeout(timeout);return}
   const target=[...document.querySelectorAll('video')].find(v=>{
    if(!v.videoWidth||v.ended)return false
@@ -60,7 +60,7 @@
   clearTimeout(timeout);timeout=setTimeout(hide,cfg.gaming?850:2400)
  }
  let last=0
- document.addEventListener('pointermove',e=>{if(e.timeStamp-last>90||e.target===host){last=e.timeStamp;hover(e)}},{passive:true})
+ document.addEventListener('pointermove',e=>{if(e.timeStamp-last>(cfg?.gaming||cfg?.eco?180:100)||e.target===host){last=e.timeStamp;hover(e)}},{passive:true})
  window.addEventListener('scroll',hide,{passive:true})
  document.addEventListener('visibilitychange',hide)
 })()

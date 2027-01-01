@@ -3,22 +3,31 @@ function hubActions(){
  return ['stable','beta'].map(channel=>{
   const suffix=channel==='beta'?'-beta':''
   if(!ids.every(id=>root.hasAttribute('data-bridge-'+id+suffix)))return ''
+  if(suffix&&ids.every(id=>root.hasAttribute('data-plus-'+id)))return betaLink()
   const modes={game:t('Игра','Game'),eco:t('Экономия','Eco'),normal:t('Обычный','Normal'),auto:t('Система','System'),light:t('Светлая','Light'),dark:t('Тёмная','Dark')}
   return '<section class="link-tools"><div class="actions"><button class="primary" data-pair="'+channel+'">'+t('Связать','Pair')+' Mini Pulse · '+(suffix?'Beta':'Stable')+'</button></div><details><summary>'+t('Общие настройки','Shared settings')+'</summary><p>'+t('Для активных вкладок Pulse и следующего окна Glide.','For active Pulse tabs and the next Glide window.')+'</p><div class="actions">'+Object.entries(modes).map(([mode,label])=>'<button data-shared="'+channel+'" data-mode="'+mode+'">'+label+'</button>').join('')+'</div></details><small role="status"></small></section>'
  }).join('')
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('button[data-pair],button[data-shared]')
+ const b=e.target.closest('button[data-pair],button[data-shared],button[data-mini]')
  if(!b||!e.isTrusted)return
  const section=b.closest('.link-tools'),out=section.querySelector('small'),pair=b.dataset.pair
- const suffix=(pair||b.dataset.shared)==='beta'?'-beta':''
+ const suffix=b.dataset.mini||(pair||b.dataset.shared)==='beta'?'-beta':''
  out.textContent=t('Проверяю…','Checking…')
  const buttons=section.querySelectorAll('button')
  buttons.forEach(el=>el.disabled=true)
  setTimeout(()=>{
+  if(b.dataset.mini){
+   const ok=ids.every(id=>document.documentElement.getAttribute('data-result-'+id)==='yes')
+   out.textContent=ok?t('Готово','Done'):t('Проверь оба расширения и повтори.','Check both extensions and retry.')
+   buttons.forEach(el=>el.disabled=false)
+   refreshLink()
+   return
+  }
   const ok=ids.every(id=>document.documentElement.getAttribute((pair?'data-linked-':'data-mode-')+id+suffix)===(pair?'yes':b.dataset.mode))
-  out.textContent=ok?(pair?t('Связано. Включи звук в Pulse и открой ••• в Glide.','Paired. Activate Pulse and open ••• in Glide.'):t('Применено','Applied')):t('Нет ответа от обоих расширений. Обнови страницу и повтори.','Both extensions must respond. Refresh and retry.')
+  out.textContent=ok?(pair?t('Связано. Включи Pulse на вкладке с видео и открой Glide.','Paired. Start Pulse on the video tab and open Glide.'):t('Применено','Applied')):t('Нет ответа от обоих расширений. Обнови страницу и повтори.','Both extensions must respond. Refresh and retry.')
   buttons.forEach(el=>el.disabled=false)
+  refreshLink()
  },1800)
 })
 // Only a public project URL and publishable key belong here.
@@ -196,3 +205,28 @@ function mountLibrary(box){
   finish().catch(()=>note.textContent=t('Ссылка недействительна. Запроси новую и открой в этом же браузере.','Invalid link. Request a new one and open it in this browser.'))
  }
 }
+
+function betaLink(){
+ const button=(mode,ru,en)=>'<button data-shared="beta" data-mode="'+mode+'">'+t(ru,en)+'</button>'
+ return '<section id="betaLink" class="link-tools"><h3>Mini Pulse · Beta</h3>'+
+ '<p data-link-info></p><div class="actions"><button class="primary" data-pair="beta">'+t('Связать Pulse и Glide','Connect Pulse and Glide')+'</button>'+
+ '<button data-mini="mirror-on" hidden>'+t('Синхронизировать тему','Sync theme')+'</button>'+
+ '<button data-mini="mirror-off" hidden>'+t('Отключить синхронизацию','Stop theme sync')+'</button>'+
+ '<button data-mini="disconnect" hidden>'+t('Разъединить','Disconnect')+'</button></div>'+
+ '<details><summary>'+t('Общие профили и тема','Shared profiles and theme')+'</summary>'+
+ '<p>'+t('Игра включает Pure+ и приглушает Pulse. Кино выбирает Cinema и возвращает прежнее приглушение. Настройки сайта имеют приоритет.','Game selects Pure+ and lowers Pulse volume. Cinema selects Cinema and restores previous ducking. Site settings take priority.')+'</p>'+
+ '<div class="actions">'+button('play','Игра','Game')+button('watch','Кино','Cinema')+button('eco','Экономия','Eco')+button('normal','Обычный','Normal')+'</div>'+
+ '<div class="actions">'+button('auto','Системная','System')+button('dark','Тёмная','Dark')+button('light','Светлая','Light')+'</div></details><small role="status"></small></section>'
+}
+function refreshLink(){
+ const section=document.querySelector('#betaLink')
+ if(!section)return
+ const states=ids.map(id=>document.documentElement.getAttribute('data-mini-'+id))
+ const paired=states.every(s=>s==='on'||s==='sync'),sync=states.every(s=>s==='sync')
+ section.querySelector('[data-pair]').hidden=paired
+ section.querySelector('[data-mini="mirror-on"]').hidden=!paired||sync
+ section.querySelector('[data-mini="mirror-off"]').hidden=!sync
+ section.querySelector('[data-mini="disconnect"]').hidden=!paired
+ section.querySelector('[data-link-info]').textContent=!paired?t('Свяжи расширения в этом браузере без ввода ID.','Pair in this browser without entering IDs.'):sync?t('Связано · тема синхронизируется в обе стороны.','Connected · two-way theme sync is on.'):t('Связано. Включи Pulse на вкладке с видео. При включении синхронизации сначала применится тема Glide.','Connected. Start Pulse on the video tab. Theme sync starts with the Glide theme.')
+}
+new MutationObserver(refreshLink).observe(document.documentElement,{attributes:true,attributeFilter:['data-mini-pulse','data-mini-glide']})

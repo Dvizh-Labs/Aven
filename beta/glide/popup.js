@@ -22,7 +22,7 @@ async function inspectVideo(action,value){
   const {pairedId}=await chrome.storage.local.get('pairedId')
   if(!pairedId)return
   const message={op:'miniPulse'}
-  if(Number.isInteger(value))message.vol=value
+  if(value)Object.assign(message,value)
   return chrome.runtime.sendMessage(pairedId,message).catch(()=>null)
  }
  const pip=!!globalThis.glideSession&&!globalThis.glideSession.closed
@@ -39,7 +39,7 @@ async function inspectVideo(action,value){
  }
  if(action==='preview')try{
   if(v.mediaKeys)throw Error('Protected video')
-  const c=document.createElement('canvas');c.width=420;c.height=Math.max(1,Math.min(720,Math.round(420*v.videoHeight/v.videoWidth)))
+  const c=document.createElement('canvas');c.width=156;c.height=Math.max(1,Math.min(220,Math.round(156*v.videoHeight/v.videoWidth)))
   c.getContext('2d').drawImage(v,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.75)
  }catch{}
  if(!img&&action==='preview'){
@@ -57,7 +57,7 @@ async function init(){
  const [tab]=await ext.tabs.query({active:true,currentWindow:true})
  const url=new URL(tab.url||'about:blank'),host=url.hostname,origin=url.protocol+'//'+host+'/*'
  const valid=/^https?:$/.test(url.protocol)
- const cfg=await ext.storage.local.get({...defaults,sites:{},skin:'cinema'})
+ const cfg=await ext.storage.local.get({...defaults,sites:{},pairedId:'',skin:'cinema'})
  const t=translate(cfg),local=cfg.sites[host]||{},msg=$('#msg')
  const canGrant=valid&&!host.endsWith('chatgpt.site')&&host!=='dvizh-labs.github.io'
  let allowed=canGrant&&await ext.permissions.contains({origins:[origin]})
@@ -194,7 +194,7 @@ async function init(){
   }
   $('#go').hidden=!current
   $('#modes').hidden=!current
-  $('#mix').hidden=!current||!$('#level').textContent
+  $('#mix').hidden=!current||!cfg.pairedId||!!tab.incognito
   $('#pure').disabled=$('#cinema').disabled=!valid||(!current&&videos.length>0)
   const switchMode=active&&current.pure!==mode()
   const label=!current?t('Выбрать видео','Select video'):switchMode?t('Переключить на ','Switch to ')+(mode()?'Pure+':'Cinema'):active?t('Вернуть во вкладку','Return to tab'):t('Открыть ','Open ')+(mode()?'Pure+':'Cinema')
@@ -300,19 +300,22 @@ async function init(){
  $('#source').title=t('Открыть PiP из вкладки','Open PiP from a tab')
  display()
  if(valid){
-  setInterval(()=>{if(!document.hidden&&!$('#front').hidden)refresh()},900)
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
-  const mix=async vol=>{
-   try{
-    const result=await control('pulse',vol)
-    $('#mix').hidden=!result?.vol
-    if(!result?.vol)return
-    $('#pulse').max=result.max;$('#pulse').value=result.vol;paint($('#pulse'));$('#level').textContent=result.vol+'%'
-   }catch{$('#mix').hidden=true}
+  const loadMix=cfg.pairedId&&!tab.incognito?miniPanel($('#mix'),t,patch=>control('pulse',patch)):null
+  if(current)loadMix?.()
+  let timer
+  async function poll(){
+   clearTimeout(timer)
+   if(document.hidden)return
+   if(!$('#front').hidden){
+    const hadVideo=!!current
+    await refresh()
+    if(!hadVideo&&current)loadMix?.()
+   }
+   timer=setTimeout(poll,!current||current.paused||$('#front').hidden?3000:1000)
   }
-  $('#pulse').oninput=e=>$('#level').textContent=e.target.value+'%'
-  $('#pulse').onchange=e=>mix(+e.target.value)
-  if(current)await mix(null)
+  timer=setTimeout(poll,current&&!current.paused?1000:3000)
+  document.addEventListener('visibilitychange',poll)
+  window.addEventListener('pagehide',()=>clearTimeout(timer),{once:true})
  }
 }
 init().catch(()=>$('#msg').textContent='Glide · Reload / Перезагрузи расширение')

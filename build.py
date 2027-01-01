@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.3.1' if product=='Pulse' else '4.3.0'
+   manifest['version']='5.4.0' if product=='Pulse' else '4.5.0'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
@@ -54,6 +54,29 @@ document.querySelector('#num').addEventListener('keydown',event=>{
 """
      if glide_beta and f.name=='player.js':(lab/'player.js').write_bytes(data.replace(b'window.documentPictureInPicture',b'previewPip').replace(b'w.close()',b'finishPreview()').replace(b'w.resizeTo(',b'resizePreview('))
      if f.name=='README.txt':data=b'Beta build. Shortcuts are not preassigned. Open from the toolbar.\n'+data
+    if beta and f.name=='worker.js' and product=='Pulse':
+     text=data.decode()
+     text=text[:text.index('// Never start capture remotely.')]+Path('beta/pulse-control.js').read_text()+text[text.index("importScripts('bridge.js')"):]
+     text=text.replace(" if(op==='list')return states()", " if(op==='miniControl')return miniControl({id,patch})\n if(op==='list')return states()")
+     text=text.replace("['prefs','personal']", "['prefs','personal','avenGame']")
+     text=text.replace("\n s.vol=clamp(s.vol,maxFor(s.site))", "\n if(!all[id]&&data.avenGame&&!s.privateMode){s.avenGameBefore=!!s.game;s.game=true}\n s.vol=clamp(s.vol,maxFor(s.site))")
+     data=text.encode()
+    if beta and f.name=='bridge.js':
+     text=data.decode().replace("'game','eco','normal','light'", "'play','watch','game','eco','normal','light'")
+     text=text.replace("const mode=m.mode,theme=", "const mode=m.mode,game=mode==='game'||mode==='play',theme=")
+     text=text.replace("eco:mode!=='normal'","eco:game||mode==='eco'")
+     text=text.replace("if(!theme)await send({op:'avenGame',patch:{active:mode==='game'}})","if(!theme){await chrome.storage.local.set({avenGame:game});await send({op:'avenGame',patch:{active:game}})}")
+     text=text.replace("}else await chrome.storage.local.set(theme?{theme:mode}:{gaming:mode==='game',eco:mode==='eco'})",''' }else if(theme)await chrome.storage.local.set({theme:mode})
+    else{
+     const config=await chrome.storage.local.get({...defaults,avenBefore:null})
+     const {pure,compact,profile,avenBefore}=config
+     const preset=mode==='play'||mode==='watch'
+     const patch=preset?{avenBefore:avenBefore||{pure,compact,profile},pure:game,profile:game?'game':'cinema',compact:game}:{...avenBefore,avenBefore:null}
+     await chrome.storage.local.set({...patch,gaming:game,eco:mode==='eco'||mode==='play'})
+    }''')
+     data=Path('beta/shared.js').read_bytes()+text.encode()
+    if beta and f.name=='aven.js':
+     data=data.replace(b"'game','eco','normal','light'",b"'play','watch','game','eco','normal','light'")+b'\n'+Path('beta/hub-content.js').read_bytes()
     if glide_beta:
      ui=Path('beta/glide')
      if f.name in ('16.png','48.png','128.png','settings.js','settings.html'):data=(ui/f.name).read_bytes()
@@ -63,6 +86,7 @@ document.querySelector('#num').addEventListener('keydown',event=>{
      if f.name=='settings.css':data+=b'\n'+(ui/'extra.css').read_bytes()
      if f.name=='popup.css':data+=b'\n'+(ui/'popup.css').read_bytes()
      if f.name in ('popup.html','popup.js','overlay.js'):data=(ui/f.name).read_bytes()
+     if f.name=='popup.js':data+=b'\n'+(ui/'mini.js').read_bytes()
      if f.name=='worker.js':data+=b'\n'+(ui/'action.js').read_bytes()
      if f.name=='prefs.js':
       data=data.replace(b'var defaults={',b"var defaults={direct:'menu',keymap:'JKL',rememberSize:false,pure:false,pausePure:true,mediaSeek:false,contain:true,")
@@ -135,6 +159,22 @@ document.querySelector('#num').addEventListener('keydown',event=>{
   if(mediaKey>=0){''')
       patch(b"if(e.code==='KeyK')toggle()",b"if(mediaKey===1){if(!e.repeat)toggle()}")
       patch(b"else jump(e.code==='KeyJ'?-5:5)",b"else jump(mediaKey===0?-cfg.step:cfg.step)")
+      start=data.index(b" if(rt?.id&&!chrome.extension?.inIncognitoContext)chrome.storage.local.get('pairedId')")
+      end=data.index(b' // Show a one-click',start)
+      data=data[:start]+(ui/'mini.js').read_bytes()+(ui/'cinema-mini.js').read_bytes()+data[end:]
+      patch(b"  b.classList.remove('sleep');w.clearTimeout(timer)",b'''  const sleeping=b.classList.contains('sleep')
+  b.classList.remove('sleep');w.clearTimeout(timer)
+  if(sleeping){progress();paintRanges()}''')
+      patch(b" v.addEventListener('timeupdate',progress,",b" v.addEventListener('timeupdate',()=>{if(cfg.stats||!b.classList.contains('sleep'))progress()},")
+      patch(b" function paintRanges(){",b" function paintRanges(){\n  if(b.classList.contains('sleep'))return")
+      patch(b'if(samples.size>60)',b'if(samples.size>24)')
+      patch(b'if(v.paused||seek.hidden||v.readyState<2)return',b"if(v.paused||seek.hidden||v.readyState<2||v.mediaKeys||b.classList.contains('sleep'))return")
+      patch(b'if(!ctx||performance.now()-lastPaint<230)',b'if(!ctx||performance.now()-lastPaint<400)')
+      patch(b"   const watchAds=w.setInterval(youtubeControls,cfg.gaming||cfg.eco?1600:800)",b'''   const watchAds=w.setInterval(()=>{
+    if(menu.hidden&&!player.classList.contains('ad-showing')){skip.hidden=true;return}
+    youtubeControls()
+   },cfg.gaming||cfg.eco?1800:1000)
+   more.addEventListener('click',youtubeControls)''')
       anchor=b' update();progress();paintRanges()'
       assert data.count(anchor)==1
       data=data.replace(anchor,(ui/'window.js').read_bytes()+(ui/'cinema.js').read_bytes()+anchor)
