@@ -1,0 +1,15 @@
+{
+  "confirmation": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Confirm your email{{ else }}Подтверди почту{{ end }}",
+  "magic_link": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Your sign-in link{{ else }}Ссылка для входа{{ end }}",
+  "invite": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Your invitation to Aven{{ else }}Приглашение в Aven{{ end }}",
+  "recovery": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Password reset{{ else }}Сброс пароля{{ end }}",
+  "email_change": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Email change{{ else }}Смена почты{{ end }}",
+  "reauthentication": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Verification code{{ else }}Код подтверждения{{ end }}",
+  "password_changed": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Password changed{{ else }}Пароль изменён{{ end }}",
+  "email_changed": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Email address changed{{ else }}Адрес почты изменён{{ end }}",
+  "phone_changed": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Phone number changed{{ else }}Номер телефона изменён{{ end }}",
+  "identity_linked": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Sign-in method added{{ else }}Добавлен способ входа{{ end }}",
+  "identity_unlinked": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Sign-in method removed{{ else }}Удалён способ входа{{ end }}",
+  "mfa_factor_enrolled": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Verification method added{{ else }}Добавлен способ проверки{{ end }}",
+  "mfa_factor_unenrolled": "Aven ID · {{ if eq .Data.aven_lang \"en\" }}Verification method removed{{ else }}Удалён способ проверки{{ end }}"
+}

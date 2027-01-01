@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ if eq .Data.aven_lang "en" }}en{{ else }}ru{{ end }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Aven ID</title></head>
+<body style="margin:0;background:#090a0e;color:#f7f8fc;font-family:Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{{ if eq .Data.aven_lang "en" }}Accept the invitation to create your Aven ID and open your dashboard.{{ else }}Прими приглашение, чтобы создать Aven ID и получить доступ к личному кабинету.{{ end }}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#090a0e"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#14151b" style="max-width:536px;border:1px solid #2a2c38;border-radius:22px">
+<tr><td><img src="https://dvizh-labs.github.io/Aven/mail/aven.png" width="534" alt="Aven ID" style="display:block;border-radius:21px 21px 0 0;width:100%;height:auto;color:#ffffff;font-size:22px"></td></tr>
+<tr><td style="padding:28px 6% 30px">
+<h1 style="color:#fafaff;letter-spacing:-0.8px;font:bold 27px/1.2 Arial,sans-serif;margin:0">{{ if eq .Data.aven_lang "en" }}You’re invited to Aven{{ else }}Тебя пригласили в Aven{{ end }}</h1>
+<p style="color:#c7c9d5;font-size:16px;line-height:1.55;margin:16px 0 24px">{{ if eq .Data.aven_lang "en" }}Accept the invitation to create your Aven ID and open your dashboard.{{ else }}Прими приглашение, чтобы создать Aven ID и получить доступ к личному кабинету.{{ end }}</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#bfcaff;color:#11152a;border-radius:13px;font:bold 16px/22px Arial,sans-serif;text-decoration:none;padding:15px 24px">{{ if eq .Data.aven_lang "en" }}Accept invitation{{ else }}Принять приглашение{{ end }}</a>
+<p style="border-top:1px solid #30313b;padding-top:20px;color:#a8aaba;font-size:14px;line-height:1.5;margin:28px 0 0">{{ if eq .Data.aven_lang "en" }}If you didn’t request this email, you can ignore it.{{ else }}Если ты не запрашивал это письмо, просто проигнорируй его.{{ end }}</p>
+</td></tr></table>
+<p style="font:13px/20px Arial,sans-serif;color:#9699aa;margin:20px 0 0">Aven ID &nbsp; · &nbsp; Dvizh Labs</p>
+</td></tr></table></body></html>

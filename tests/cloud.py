@@ -20,6 +20,7 @@ with sync_playwright() as p:
    assert data['auth_code']=='example'
    digest=hashlib.sha256(data['code_verifier'].encode()).digest()
    assert calls[0][1]['code_challenge']==base64.urlsafe_b64encode(digest).decode().rstrip('=')
+   assert calls[0][1]['data']=={'aven_lang':'ru'}
    result={'access_token':'mock','user':{'id':'1','email':'a@example.org'}}
   route.fulfill(json=result,headers=headers)
  page.route('https://*.supabase.co/**',api)

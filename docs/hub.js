@@ -105,7 +105,7 @@ function mountLibrary(box){
     const previous=localStorage.getItem(loginKey)
     localStorage.setItem(loginKey,JSON.stringify({verifier,at:Date.now()}))
     try{
-     await request('/auth/v1/otp','POST',{email:email.value.trim(),create_user:true,code_challenge:challenge,code_challenge_method:'s256'})
+     await request('/auth/v1/otp','POST',{email:email.value.trim(),create_user:true,data:{aven_lang:document.documentElement.lang==='en'?'en':'ru'},code_challenge:challenge,code_challenge_method:'s256'})
     }catch(err){
      if(localStorage.getItem(loginKey)?.includes(verifier)){
       if(previous)localStorage.setItem(loginKey,previous)
