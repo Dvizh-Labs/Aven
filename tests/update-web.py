@@ -26,6 +26,7 @@ with sync_playwright() as p:
  t.goto(url)
  t.wait_for_timeout(650)
  t.screenshot(path='/tmp/aven4.png')
+ t.click('[href="#playground"]')
  t.click('[data-eq="2"]');t.click('#tone');t.click('#tone')
  t.click('#speed');t.click('#cinema');t.click('#size')
  assert t.evaluate('document.querySelector("video").playbackRate===1.25')
