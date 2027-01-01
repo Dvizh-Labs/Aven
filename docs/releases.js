@@ -15,8 +15,8 @@ const builds={
     "sha256": "b0aefecd303a85829a45b8a600a0ec614f8a61e17a950c6069d01c5324c87a84"
   },
   "glide-beta": {
-    "version": "4.0.0",
-    "file": "Glide-Beta-4.0.0.zip",
-    "sha256": "29d765747cff971e64ca8512c14e8ac64f921377efa70de8d0b2828f3b7eb963"
+    "version": "4.1.0",
+    "file": "Glide-Beta-4.1.0.zip",
+    "sha256": "12a327938cf1fef79255cccde50d50291716bf21b1eebb7373a3bffa92f5c5b1"
   }
 };

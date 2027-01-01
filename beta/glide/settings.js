@@ -46,10 +46,10 @@ function draw(){
  function field(key,title,opts){
   const l=document.createElement('label'),e=document.createElement(opts?'select':'input')
   l.append(title,e);group.append(l);e.id='cfg-'+key
-  if(opts){for(const o of opts)e.add(new Option(Array.isArray(o)?o[1]:o,Array.isArray(o)?o[0]:o));e.value=cfg[key]}
+  if(opts){for(const o of opts)e.add(new Option(Array.isArray(o)?o[1]:o,Array.isArray(o)?o[0]:o));e.value=key==='pure'?(cfg.pure?'pure':'cinema'):cfg[key]}
   else{e.type='checkbox';e.checked=cfg[key]}
   e.onchange=async()=>{
-   cfg[key]=opts?(typeof defaults[key]==='number'?+e.value:e.value):e.checked
+   cfg[key]=key==='pure'?e.value==='pure':opts?(typeof defaults[key]==='number'?+e.value:e.value):e.checked
    await chrome.storage.local.set({[key]:cfg[key]})
    if(['theme','language','accent','gaming','eco','profile','compact'].includes(key)){restorePanel();draw();$('#cfg-'+key).focus()}
    preview()
@@ -59,7 +59,10 @@ function draw(){
  let page=0
  heading(t('Оформление','Appearance'))
  field('language','Язык / Language',[['auto',t('Авто','Auto')],['ru','Русский'],['en','English']])
- field('skin',t('Стиль','Style'),[['classic','Classic'],['cinema','Cinema'],['floating','Floating']])
+ field('pure',t('Режим по умолчанию','Default mode'),[['cinema','Cinema'],['pure','Pure+']])
+ field('pausePure',t('Pure+ · Пауза при выходе через Chrome, включая возврат','Pure+ · Pause on Chrome exit, including return'))
+ field('mediaSeek',t('Pure+ · Перемотка Media Session вместо команд сайта до перезагрузки страницы','Pure+ · Override site Media Session seek until page reload'))
+ field('skin',t('Стиль Cinema','Cinema style'),[['classic','Classic'],['cinema','Cinema'],['floating','Floating']])
  field('theme',t('Тема настроек','Settings theme'),[['auto',t('Системная','System')],['light',t('Светлая','Light')],['dark',t('Тёмная','Dark')]])
  field('accent',t('Акцент плеера','Player accent'),[['mint',t('Мята','Mint')],['iris',t('Ирис','Iris')]])
  field('width',t('Начальная ширина, px','Initial width, px'),[320,400,480,560,640,800])
@@ -119,7 +122,7 @@ function preview(){
  $('#mini').classList.toggle('compact',cfg.compact)
  $('#mini').style.width=Math.min(100,60+cfg.width/20)+'%'
  $('#scene').style.filter=cfg.profile==='cinema'?'saturate(1.35) contrast(1.08)':cfg.profile==='game'?'brightness(1.12)':''
- $('#mini b').textContent='Glide · '+cfg.skin+' · '+cfg.width+' px'
+ $('#mini b').textContent='Cinema · '+cfg.skin+' · '+cfg.width+' px'
  $('#vol').textContent=cfg.gaming?'GAME':cfg.eco?'ECO':'◖ ))'
  $('#scene').classList.toggle('quiet',cfg.gaming||cfg.eco)
 }
@@ -176,7 +179,7 @@ function restorePanel(){
    for(const k of Object.keys(defaults)){if(!Object.hasOwn(data,k)){next[k]=defaults[k];continue}if(!valid(k,data[k]))throw Error();next[k]=data[k]}
    for(const [domain,profile] of Object.entries(data.sites)){
     if(!/^[a-z0-9.-]+$/i.test(domain)||Object.hasOwn(Object.prototype,domain)||typeof profile!=='object'||Array.isArray(profile))throw Error()
-    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width','profile','autoPiP'].includes(k)||!valid(k,v))throw Error()
+    for(const [k,v] of Object.entries(profile))if(!['gaming','step','width','profile','autoPiP','pure'].includes(k)||!valid(k,v))throw Error()
     next.sites[domain]=profile
    }
    if(!confirm(t('Заменить настройки Glide?','Replace Glide settings?')))return

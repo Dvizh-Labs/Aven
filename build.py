@@ -10,7 +10,7 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.3.1' if product=='Pulse' else '4.0.0'
+   manifest['version']='5.3.1' if product=='Pulse' else '4.1.0'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
@@ -28,8 +28,6 @@ for product in ('Pulse','Glide'):
     if product=='Glide' and not beta and f.name in ('prefs.js','popup.css','popup.html','popup.js'):
      (lab/f.name).write_bytes(data)
     if glide_beta:
-     if f.name=='popup.html':data=data.replace(b'<small>3.0</small>',b'<small>Beta</small>')
-     if f.name=='popup.js':data=data.replace(b'Aven/#updates',b'Aven/#beta')
      if f.name in ('README.txt','README.md'):data=Path('beta/README.md').read_bytes()
      if f.name=='worker.js':data=data.replace('Glide · Alt+G'.encode(),b'Glide Beta')
     if f.name=='manifest.json':data=json.dumps(manifest,ensure_ascii=False,indent=2).encode()
@@ -64,10 +62,36 @@ document.querySelector('#num').addEventListener('keydown',event=>{
       data=data.replace(b'DEMO_CLIP',base64.b64encode(Path('docs/dusk.webm').read_bytes()))
      if f.name=='settings.css':data+=b'\n'+(ui/'extra.css').read_bytes()
      if f.name=='popup.css':data+=b'\n'+(ui/'popup.css').read_bytes()
-     if f.name=='popup.html':
-      data=data.split(b'<header>')[0]+b'<header><img width="32" height="32" src="128.png" alt="">'+data.split(b'</svg>',1)[1].replace(b'<small>Beta',b'<small>4.0 Beta')
-     if f.name=='prefs.js':data=data.replace(b'var defaults={',b'var defaults={contain:true,')
+     if f.name in ('popup.html','popup.js'):data=(ui/f.name).read_bytes()
+     if f.name=='prefs.js':data=data.replace(b'var defaults={',b'var defaults={pure:false,pausePure:true,mediaSeek:false,contain:true,')
      if f.name=='player.js':
+      def patch(old,new):
+       global data
+       assert data.count(old)==1,old
+       data=data.replace(old,new)
+      patch(b'  globalThis.glideReturn()\n  return',b'''  const previous=globalThis.glideSession
+  const video=previous.document.querySelector('video')
+  const closed=new Promise(resolve=>previous.addEventListener('pagehide',resolve,{once:true}))
+  globalThis.glideReturn()
+  if(!cfg.switchMode)return
+  await closed
+  preferred=video
+ ''')
+      patch(b' const videos=[]',b''' if(globalThis.glidePure){
+  const state=globalThis.glidePure
+  await state.exit()
+  if(!cfg.switchMode)return
+  preferred=state.v
+ }
+ native=native||cfg.pure
+ const videos=[]''')
+      patch(b' if(home.pictureInPictureElement){await home.exitPictureInPicture();return}',b''' if(home.pictureInPictureElement){await home.exitPictureInPicture();if(!cfg.switchMode)return}
+ '''+(ui/'pure.js').read_bytes())
+      patch(b'await v.requestPictureInPicture()}catch(err)',b'await openPure()}catch(err)')
+      patch(b'if(native||home!==doc||!window.documentPictureInPicture)return fallback()',b'''if(native||home!==doc||!window.documentPictureInPicture){
+  try{await openPure()}catch(err){promptUser(err)}
+  return
+ }''')
       anchor=b' update();progress();paintRanges()'
       assert data.count(anchor)==1
       data=data.replace(anchor,(ui/'cinema.js').read_bytes()+anchor)
