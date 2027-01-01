@@ -15,7 +15,7 @@
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
-## [Aven Web 6.5](https://dvizh-labs.github.io/Aven/)
+## [Aven Web 7.0](https://dvizh-labs.github.io/Aven/)
 
 [Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
 
