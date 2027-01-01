@@ -27,6 +27,14 @@ function miniPanel(box,t,request){
  const range=make('input',top);range.type='range';range.min=1;range.step=1;range.setAttribute('aria-label',t('Громкость Pulse','Pulse volume'))
  const level=make('strong',top)
  const mute=make('button',top);mute.className='mpMute'
+ const tools=make('div',box);tools.className='mpRow'
+ for(const [label,delta] of [['−5',-5],['100%',0],['+5',5]]){
+  const button=make('button',tools,label)
+  button.onclick=e=>{if(e.isTrusted&&last)load({vol:Math.min(+range.max,Math.max(1,delta?+range.value+delta:100))})}
+ }
+ const compare=make('button',tools,t('Оригинал','Original'))
+ compare.className='mpCompare'
+ compare.onclick=e=>{if(e.isTrusted&&last?.compare)load({bypass:!last.bypass})}
  const modes=make('div',box);modes.className='mpRow mpModes'
  const note=make('div',box);note.className='mpNote';note.setAttribute('role','status')
  let last,seq=0
@@ -41,6 +49,10 @@ function miniPanel(box,t,request){
   if(n!==seq)return
   last=state
   top.hidden=!state||state.idle
+  tools.hidden=top.hidden
+  compare.hidden=!state?.compare
+  compare.setAttribute('aria-pressed',!!state?.bypass)
+  compare.textContent=state?.bypass?t('Вернуть FX','Restore FX'):t('Оригинал','Original')
   modes.hidden=mute.hidden=state?.mini!==2
   if(top.hidden){
    note.textContent=state?.idle?t('Включи Pulse на этой вкладке','Start Pulse on this tab'):t('Проверь связь в Aven Hub','Check pairing in Aven Hub')

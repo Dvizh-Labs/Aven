@@ -1,6 +1,12 @@
-# Glide Beta 4.5.0
+# Glide Beta 4.9.0
 
-**Mini Pulse · Pulse Beta 5.4 + Glide Beta 4.5**
+В Cinema по умолчанию включено сохранение пропорций. В разделе «Оформление» можно разрешить свободный размер. Chrome может отклонить коррекцию после ручного изменения размера. С чатом она приостановлена.
+
+Mini Pulse меняет громкость с шагом 5 пунктов и возвращает к 100% в пределах лимита сайта. «Оригинал» временно отключает обработку, сохраняя громкость. В Pulse → Эквалайзер → Наушники и кино можно запомнить один личный набор EQ, диалогов и пространства. Начни с небольшой громкости, особенно на шкале «На слух» выше 200%.
+
+Cinema keeps the video aspect ratio by default. Disable it in Appearance for free sizing. Chrome may restrict resizing. Mini Pulse adds ±5 steps, a capped 100% reset and effects bypass. Pulse saves one local headphone profile. Start at low volume as the perceptual scale changed above 200%.
+
+**Mini Pulse · Pulse Beta 5.8 + Glide Beta 4.9**
 
 В Aven Hub нажми «Связать Pulse и Glide». Включи Pulse на нужной вкладке. В меню Glide или Cinema → ••• → Mini Pulse можно менять громкость, выключать звук и выбирать Ровно, Бас, Речь или Ночь. Управление доступно только для уже активной вкладки Pulse. В приватном окне Mini Pulse отключён.
 

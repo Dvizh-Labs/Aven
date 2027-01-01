@@ -27,8 +27,9 @@ with sync_playwright() as pw:
      if os.getenv('CAPTURE'):p.screenshot(path=f'/tmp/v{w}{theme}duo.jpg')
     if route=='pulse':
      p.click('[data-eq="2"]')
+     before=int(p.input_value('#gain'))
      p.focus('#gain');p.keyboard.press('ArrowRight')
-     assert p.inner_text('output')=='101%'
+     assert p.inner_text('.mixer output')==str(before+1)+'%'
     if route=='glide':
      p.click('#play');p.wait_for_function("document.querySelector('video').currentTime>0")
      p.click('#size');p.wait_for_selector('.watch.mini')

@@ -32,3 +32,14 @@ header{margin-bottom:32px}
 footer span{font-size:13px}
 @media(max-width:850px){#columns{display:block}#left{position:static;margin-bottom:26px}main{max-width:600px}}
 @media(max-width:480px){#tabs button,#profiles button{font-size:12px}#tabs button{padding:8px 4px}#form label{font-size:13px}header{margin-bottom:18px}}
+/* Keep the same left navigation and content order as Pulse on desktop. */
+@media(min-width:1080px){
+ main{position:relative;max-width:1320px;padding:0 28px 0 245px}
+ main>header{position:absolute;left:24px;top:0;flex-wrap:wrap;width:193px;margin:0}
+ #tabs{position:absolute;top:88px;left:24px;width:197px;background:none;padding:0;gap:6px;flex-direction:column}
+ #tabs button{flex:none;text-align:left;font-size:15px;padding:13px}
+ #tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 13%,var(--card));color:light-dark(var(--accent),#fff)}
+ main:before{position:absolute;content:"";top:0;bottom:0;left:230px;border-right:1px solid var(--line)}
+ #columns{gap:28px;grid-template-columns:1fr 1.13fr}
+ #form h2:first-child{margin-top:0;font-size:26px;letter-spacing:-.04em}
+}

@@ -1,0 +1,14 @@
+/* Shared keyboard, typography and motion rules for extension pages. */
+body,button,input,select {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select {transition:background-color .16s,color .16s,box-shadow .16s,transform .12s}
+button:enabled:active:not(:has(svg)){transform:scale(.98)}
+:is(button,summary,select,input,a):focus-visible {outline:2px solid var(--mint,var(--accent,#68bafa));outline-offset:2px}
+input[type=range],output,.mpRow strong {font-variant-numeric:tabular-nums}
+header button,#tabs button,#profiles button,.modes13 button {border-radius:11px}
+#deck,.hero,#intro,#form {border-radius:21px}
+#deck {background:linear-gradient(140deg,color-mix(in srgb,var(--mint) 9%,var(--card)),var(--card));border:1px solid #8697ad35}
+#deck,#intro,.hero {box-shadow:0 6px 16px #0000000a}
+@media(prefers-reduced-motion:reduce){button,select,input{transition:none!important}}
+:root[data-gaming] button,:root.eco button{transition:none}
+.miniPulse .mpRow button{overflow-wrap:anywhere}
+@media(max-width:360px){aside .miniPulse .mpRow:has(.mpCompare){display:grid;grid-template-columns:1fr 1fr}}

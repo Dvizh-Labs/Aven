@@ -14,9 +14,12 @@ with sync_playwright() as p:
  document.documentElement.setAttribute('data-bridge-'+id,'1')
  document.documentElement.setAttribute('data-'+(id.includes('beta')?'beta':'aven')+'-'+id.split('-')[0],builds[id].version)
  }""")
+ t.evaluate("""for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-plus-"+id,"1")""")
  t.click('[data-pair=beta]')
- t.evaluate("for(const id of ['pulse','glide'])document.documentElement.setAttribute('data-linked-'+id+'-beta','yes')")
- t.wait_for_function("document.querySelectorAll('.link-tools small')[1].textContent.includes('Mini')||document.querySelectorAll('.link-tools small')[1].textContent.includes('•••')")
+ t.evaluate("""for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-mini-"+id,"on")""")
+ t.wait_for_selector("#betaLink [data-mini=disconnect]")
+ assert t.locator("#betaLink [data-pair]").is_hidden()
+ t.locator("[data-panel]").nth(1).click()
  t.locator('#library details:first-of-type summary').scroll_into_view_if_needed();t.wait_for_timeout(450);t.click('#library details:first-of-type summary')
  codes=[]
  for button in t.locator('#library .actions button').all():
@@ -26,6 +29,7 @@ with sync_playwright() as p:
  t.fill('#library details:first-of-type input:last-of-type',codes[0])
  t.click('#library details:first-of-type > button')
  t.reload()
+ t.locator("[data-panel]").nth(1).click()
  t.locator('#library details:first-of-type summary').scroll_into_view_if_needed();t.wait_for_timeout(450);t.click('#library details:first-of-type summary')
  t.get_by_text('My EQ',exact=True).wait_for()
  subprocess.run(['node','-e',"""const fs=require('fs'),vm=require('vm')

@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
 import json,hashlib
+from beta.pulse8 import tune
 catalog={}
 for product in ('Pulse','Glide'):
  root=Path(product)
@@ -10,7 +11,7 @@ for product in ('Pulse','Glide'):
   manifest=json.loads(json.dumps(base))
   if beta:
    manifest['name']=product+' Beta'
-   manifest['version']='5.4.0' if product=='Pulse' else '4.5.0'
+   manifest['version']='5.8.0' if product=='Pulse' else '4.9.0'
    manifest['version_name']=manifest['version']+' Beta'
    if product=='Glide':
     manifest['action']={'default_popup':'popup.html','default_title':'Glide Beta'}
@@ -89,7 +90,7 @@ document.querySelector('#num').addEventListener('keydown',event=>{
      if f.name=='popup.js':data+=b'\n'+(ui/'mini.js').read_bytes()
      if f.name=='worker.js':data+=b'\n'+(ui/'action.js').read_bytes()
      if f.name=='prefs.js':
-      data=data.replace(b'var defaults={',b"var defaults={direct:'menu',keymap:'JKL',rememberSize:false,pure:false,pausePure:true,mediaSeek:false,contain:true,")
+      data=data.replace(b'var defaults={',b"var defaults={direct:'menu',keymap:'JKL',lockRatio:true,rememberSize:false,pure:false,pausePure:true,mediaSeek:false,contain:true,")
       data=data.replace(b'return {...cfg,...cfg.sites[host],sites:undefined}',b'''const result={...cfg,...cfg.sites[host],sites:undefined}
  if(result.rememberSize&&!chrome.extension?.inIncognitoContext){
   const key='size:'+host
@@ -130,11 +131,15 @@ document.querySelector('#num').addEventListener('keydown',event=>{
  const home=v.ownerDocument''')
       patch(b'  const playing=(returning',b'''  if(!returning)globalThis.glideDismissed=v
   const playing=(returning''')
-      patch(b'  const ratio=v.videoWidth/v.videoHeight',b'''  const ratio=v.videoWidth/v.videoHeight||16/9''')
+      patch(b'  const ratio=v.videoWidth/v.videoHeight',b'''  const ratio=v.videoWidth&&v.videoHeight?v.videoWidth/v.videoHeight:16/9''')
       patch(b'  w=await window.documentPictureInPicture.requestWindow({width,height:Math.min(650,Math.round(width/ratio)),',b'''  const saved=cfg.rememberSize&&cfg.windowSize
   const size=saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height)?
    {width:Math.max(180,Math.min(saved.width,screen.availWidth-24)),height:Math.max(100,Math.min(saved.height,screen.availHeight-80))}:
    {width,height:Math.min(650,Math.round(width/ratio))}
+  if(cfg.lockRatio!==false){
+   size.width=Math.min(size.width,Math.round((screen.availHeight-80)*ratio))
+   size.height=Math.round(size.width/ratio)
+  }
   w=await window.documentPictureInPicture.requestWindow({...size,''')
       start=data.index(b' const tracks=Array.from(v.textTracks)')
       end=data.index(b' const rt=',start)
@@ -175,10 +180,20 @@ document.querySelector('#num').addEventListener('keydown',event=>{
     youtubeControls()
    },cfg.gaming||cfg.eco?1800:1000)
    more.addEventListener('click',youtubeControls)''')
+      patch(b'w.onpointermove=wake;',b"""let lastMove=-Infinity
+ w.onpointermove=()=>{
+  const now=performance.now()
+  if(now-lastMove<80&&!b.classList.contains('sleep'))return
+  lastMove=now;wake()
+ };""")
       anchor=b' update();progress();paintRanges()'
       assert data.count(anchor)==1
       data=data.replace(anchor,(ui/'window.js').read_bytes()+(ui/'cinema.js').read_bytes()+anchor)
       data=data.replace(" choice(t('Масштаб'".encode()," const fit=choice(t('Масштаб'".encode()).replace(b' const sleep=choice',b" if(cfg.contain===false){fit.value='cover';fit.onchange()}\n const sleep=choice")
+    if beta:
+     if product=='Pulse':data=tune(f.name,data)
+     if f.name in ('popup43.css','settings43.css','popup.css','settings.css'):
+      data+=b'\n'+Path('beta/surface.css').read_bytes()
     archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
   target.write_bytes(path.read_bytes())

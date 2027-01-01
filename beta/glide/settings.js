@@ -12,7 +12,7 @@ function draw(){
  $('#reset').textContent=t('Сбросить','Reset')
  const tabs=$('#tabs')
  tabs.replaceChildren()
- const names=[t('Вид','Look'),t('Управление','Controls'),t('Субтитры','Captions')]
+ const names=[t('Оформление','Appearance'),t('Управление','Controls'),t('Субтитры','Captions')]
  names.forEach((name,i)=>{
   const btn=document.createElement('button')
   btn.textContent=name;btn.setAttribute('aria-pressed',tab===i)
@@ -67,6 +67,7 @@ function draw(){
  heading(t('Оформление','Appearance'))
  field('language','Язык / Language',[['auto',t('Авто','Auto')],['ru','Русский'],['en','English']])
  field('direct',t('Нажатие на значок Glide','Toolbar click'),[['menu',t('Открыть меню','Show menu')],['launch',t('Сразу открыть / вернуть PiP','Open / return PiP')]])
+ field('lockRatio',t('Сохранять пропорции Cinema','Keep Cinema aspect ratio'))
  field('rememberSize',t('Запоминать размер Cinema по сайтам','Remember Cinema size per site'))
  field('pure',t('Режим по умолчанию','Default mode'),[['cinema','Cinema'],['pure','Pure+']])
  field('pausePure',t('Pure+ · Пауза при выходе через Chrome, включая возврат','Pure+ · Pause on Chrome exit, including return'))

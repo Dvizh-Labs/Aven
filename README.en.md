@@ -1,5 +1,9 @@
 ![Aven by Dvizh Labs](assets/aven.svg)
 
+[Pulse Beta 5.8](downloads/Pulse-Beta-5.8.0.zip?raw=true) · [Glide Beta 4.9](downloads/Glide-Beta-4.9.0.zip?raw=true) · [Beta instructions](beta/README.md)
+
+Disable stable copies before testing. Use separate folders and keep your existing beta paths when updating.
+
 [Aven Web](https://dvizh-labs.github.io/Aven/) · [Русский](README.md) · [Pulse](Pulse/) · [Glide](Glide/)
 
 Free extensions for desktop Chrome 116+. No ads or subscriptions.

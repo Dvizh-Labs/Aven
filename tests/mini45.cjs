@@ -34,6 +34,9 @@ function extension(product,id,peer){
  assert.equal(writes,0)
  assert.equal((await mini({vol:250})).vol,120)
  for(const mode of ['bass','night','voice','flat']){assert.equal((await mini({mode})).mode,mode);assert.equal(channel.eq.length,10)}
+ assert.equal((await mini({bypass:true})).bypass,true)
+ assert.equal((await mini({bypass:false})).bypass,false)
+ assert.equal(await mini({bypass:'oops'}),null)
  assert.equal((await mini({mute:true})).mute,true)
  for(const ext of [pulse,glide])assert.equal(await ext.hub('mirror-on'),true)
  assert.equal(await glide.hub('theme-push'),true)

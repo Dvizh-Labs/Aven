@@ -15,13 +15,13 @@
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
-## [Aven Web 7.0](https://dvizh-labs.github.io/Aven/)
+## [Aven Web 7.6](https://dvizh-labs.github.io/Aven/)
 
 [Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
 
 [Открыть Aven](https://dvizh-labs.github.io/Aven/). Сборки можно скачать из этого репозитория. Для проверки бета-версий отключи основную сборку и загрузи отдельную папку. Не заменяй ей основную версию.
 
-[Pulse Beta 5.4.0](downloads/Pulse-Beta-5.4.0.zip?raw=true) · [Glide Beta 4.5.0](downloads/Glide-Beta-4.5.0.zip?raw=true)
+[Pulse Beta 5.8.0](downloads/Pulse-Beta-5.8.0.zip?raw=true) · [Glide Beta 4.9.0](downloads/Glide-Beta-4.9.0.zip?raw=true)
 
 [Сравнить три стиля Glide Beta в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
 

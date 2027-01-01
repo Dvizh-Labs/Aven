@@ -492,3 +492,4 @@ main #builds .update-card{margin:0;padding:0;background:var(--surface);min-width
 .light .glide-feature .featureText small{color:#6d3013}
 .light .glide-feature .watch .chips button[aria-pressed=true]{background:#ffdbbf;color:#34150b}
 @media(max-width:600px){.feature.pulse-feature h1,.feature.glide-feature h1{font-size:clamp(30px,9vw,46px)}}
+@media(prefers-reduced-motion:reduce){.hero .wave{animation:none!important;transition:none!important}}

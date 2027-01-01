@@ -28,6 +28,7 @@ with sync_playwright() as pw:
  p.evaluate("location.hash='beta'")
  p.wait_for_selector('#state-pulse-beta')
  p.evaluate("""for(const id of ['pulse','glide']) document.documentElement.setAttribute('data-beta-'+id,builds[id+'-beta'].version)""")
+ p.click('.versionRow:has(#state-pulse-beta) > summary')
  p.wait_for_selector('#download-pulse-beta a')
  assert p.evaluate("""Math.abs(document.querySelector('.after #copy').getBoundingClientRect().top-document.querySelector('.after .btn').getBoundingClientRect().top)<1""")
  assert not errors,errors
