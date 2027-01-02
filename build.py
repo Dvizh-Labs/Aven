@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
 import json,hashlib
+from stable.patch import release as upgrade
 from beta.pulse8 import tune
 catalog={}
 for product in ('Pulse','Glide'):
@@ -10,7 +11,7 @@ for product in ('Pulse','Glide'):
  for beta in [False,True]:
   manifest=json.loads(json.dumps(base))
   if not beta:
-   manifest["version"]="6.0.0" if product=="Pulse" else "5.0.0"
+   manifest["version"]="6.1.0" if product=="Pulse" else "5.1.0"
    manifest["version_name"]=manifest["version"]
   if beta:
    manifest['name']=product+' Beta'
@@ -210,6 +211,7 @@ document.querySelector('#num').addEventListener('keydown',event=>{
        data=data.replace(('data-'+attr+'-').encode(),('data-main-'+attr+'-').encode())
      if f.name in ('README.md','README.txt'):
       data=Path('RELEASE.md').read_bytes()
+    if not beta:data=upgrade(product,f.name,data)
     archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
   target.write_bytes(path.read_bytes())

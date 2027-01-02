@@ -18,7 +18,7 @@ const btn=(route,title,style='btn')=>'<a class="'+style+'" href="#'+route+'">'+t
 const link=(id,label=t('Скачать ZIP','Download ZIP'))=>'<a class="btn primary" download href="'+assets+'downloads/'+builds[id].file+'">'+label+'</a>'
 const page=(title,text)=>'<div class="page"><h1>'+title+'</h1><p>'+text+'</p></div>'
 const desc=id=>id==='pulse'?t('Меняй громкость каждой вкладки, выделяй речь и выравнивай звук во время игры.','Mix audio across tabs, bring out dialogue and level sound while you play.'):t('Смотри видео поверх игры или документа и управляй просмотром в мини-плеере.','Keep a video above your game or document with controls in the mini player.')
-const change=id=>id==='pulse'?t('Профили G435, настройка наушников и сравнение эффектов из Glide.','G435 profiles, headphone settings and effects comparison in Glide.'):t('Pure+, Cinema с сохранением пропорций и быстрый доступ к Mini Pulse.','Pure+, Cinema aspect lock and quick Mini Pulse controls.')
+const change=id=>id==='pulse'?t('Кнопка ⇄ переключает два уровня громкости. Shift + клик запоминает текущий до закрытия панели.','Use ⇄ to swap two volume levels. Shift + click remembers the current level until the panel closes.'):t('Быстрый выбор скорости и новые инструменты Cinema — повтор A–B и отмена перемотки.','Quick speed presets, A–B loops and seek undo in Cinema.')
 const experiments=id=>id==='pulse'?t('Pulse 5.8 · Включи Pulse на вкладке с видео. Сравни «Оригинал» и пресеты в Mini Pulse.','Pulse 5.8 · Start Pulse on a video tab and compare original and processed audio in Mini Pulse.'):t('Glide 4.9 · Свяжи беты в Hub, попробуй Mini Pulse в меню Glide или Cinema и выбери общий профиль.','Glide 4.9 · Pair both betas in Hub and try Mini Pulse in the popup or Cinema and a shared profile.')
 const launchIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg>'
 function card(id,full=false,standalone=false){
@@ -26,7 +26,7 @@ function card(id,full=false,standalone=false){
  const audio='<div class="mixer"><div class="row"><strong>'+t('Громкость','Volume')+'</strong><output>100%</output></div><div class="bars">'+Array.from({length:54},()=>'<i></i>').join('')+'</div><input type="range" aria-label="Pulse" id="gain" min="0" max="300" value="100"><div class="chips">'+[t('Оригинал','Original'),t('Бас','Bass'),t('Речь','Voice'),t('Ночь','Night')].map((v,i)=>'<button data-eq="'+i+'" aria-pressed="'+(i===0)+'">'+v+'</button>').join('')+'</div><div class="sound-actions"><button id="tone">'+t('Послушать','Listen')+'</button><button id="local">'+t('Свой файл','Local file')+' ＋</button><input type="file" accept="audio/*" hidden id="audiofile"></div><button hidden id="sample">'+t('Вернуть демо','Use demo track')+'</button></div>'
  const video='<div class="watch"><div class="screen"><video aria-label="Glide" preload="metadata" playsinline loop muted poster="'+assets+'orbit.webp" src="'+assets+'orbit.webm"></video><div class="row"><button id="play" aria-label="'+t('Пуск или пауза','Play or pause')+'"></button><input type="range" value="0" max="1000" aria-label="'+t('Перемотка','Seek')+'" id="pos"><time>0:00</time><button aria-label="Picture in Picture" title="Picture in Picture" id="pip">'+launchIcon+'</button></div></div><div class="chips"><button id="speed">1×</button><button id="cinema" aria-pressed="false">'+t('Кино','Cinema')+'</button><button id="size">'+t('Мини','Mini')+'</button></div></div>'
  if(standalone)return '<div class="live"><div class="art '+id+'">'+(pulse?audio:video)+'</div><span role="status" id="note-'+id+'"></span></div>'
- return '<section class="card"><div class="row studio-title"><h2>'+name(id)+'</h2><small>v'+builds[id].version+'</small></div><div class="art '+id+'">'+(pulse?audio:video)+'</div><div class="info"><p>'+desc(id)+'</p><div class="actions">'+'<span data-offer="'+id+'">'+link(id)+'</span>'+(full?btn('install',t('Как установить','How to install')):btn(id,t('Подробнее','Explore')))+'</div><span role="status" id="note-'+id+'"></span></div></section>'
+ return '<section class="card"><div class="row studio-title"><h2>'+name(id)+'</h2><small>v'+builds[id].version+' · Stable</small></div><div class="art '+id+'">'+(pulse?audio:video)+'</div><div class="info"><p>'+desc(id)+'</p><div class="actions">'+'<span data-offer="'+id+'">'+link(id)+'</span>'+(full?btn('install',t('Как установить','How to install')):btn(id,t('Подробнее','Explore')))+'</div><span role="status" id="note-'+id+'"></span></div></section>'
 }
 
 function install(){
@@ -81,6 +81,7 @@ function updatePage(beta){
  const shown=ids.map(id=>id+(beta||auto&&valid(read(id+'-beta'))&&!valid(read(id))?'-beta':''))
  const choices=[['updates',t('Мои версии','Installed')],['stable',t('Основные','Stable')],['beta',t('Тестовые','Beta')]]
  return page(beta?'Aven Beta':t('Обновления','Updates'),intro)+
+ (location.hash==='#stable'?'<article><details><summary>'+t('Переход с Beta','Switching from Beta')+'</summary><p>'+t('Экспортируй настройки в JSON. В Pulse Beta 5.8 отдельно запиши значения «Мои наушники», они не входят в JSON. Отключи Beta. Распакуй каждый Stable ZIP в новую папку, загрузи её в chrome://extensions, импортируй настройки и заново свяжи расширения в Hub.','Export settings to JSON. In Pulse Beta 5.8, write down your custom headphone values separately. Disable Beta. Extract each stable ZIP to a new folder, load it in chrome://extensions, import your settings and reconnect the extensions in Hub.')+'</p></details></article>':'')+
  '<div class="actions channels">'+choices.map(([id,title])=>btn(id,title,location.hash==='#'+id?'btn primary':'btn')).join('')+'<button id="scan">'+t('Проверить снова','Refresh')+'</button></div>'+
  '<div class="updateGuide"><span>'+t('Открой карточки и выбери обе папки. После проверки появится общая кнопка. В браузере останутся три копии файлов на расширение. Настройки экспортируются отдельно.','Expand both cards and select the two folders to enable a combined update. Three local file backups per extension. Export settings separately.')+'</span>'+'<a href="#account">Aven ID ↗</a>'+'</div>'+
  '<div class="grid" id="builds">'+shown.map(updateCard).join('')+'</div><button class="primary" id="apply-all" hidden>'+t('Обновить Pulse и Glide','Update Pulse and Glide')+'</button>'+
@@ -99,7 +100,7 @@ function home(){
 }
 function productHero(id){
  const pulse=id==='pulse'
- return '<section class="feature '+id+'-feature">'+(pulse?ribbon():'')+'<div class="featureText"><small>'+name(id)+'　·　'+builds[id].version+'</small><h1>'+(pulse?t('Свой звук для<br><em>каждой вкладки.</em>','Every tab.<br><em>Its own sound.</em>'):t('Видео поверх<br><em>других окон.</em>','Keep video<br><em>in view.</em>'))+'</h1><p>'+desc(id)+'</p><div class="actions">'+link(id,t('Скачать ','Download ')+name(id))+btn('install',t('Как установить','Install guide'))+'</div></div>'+card(id,true,true)+'</section>'
+ return '<section class="feature '+id+'-feature">'+(pulse?ribbon():'')+'<div class="featureText"><small>'+name(id)+'　·　'+builds[id].version+' · Stable</small><h1>'+(pulse?t('Свой звук для<br><em>каждой вкладки.</em>','Every tab.<br><em>Its own sound.</em>'):t('Видео поверх<br><em>других окон.</em>','Keep video<br><em>in view.</em>'))+'</h1><p>'+desc(id)+'</p><div class="actions">'+link(id,t('Скачать ','Download ')+name(id))+btn('install',t('Как установить','Install guide'))+'</div></div>'+card(id,true,true)+'</section>'
 }
 function product(id){
  return productHero(id)+'<div class="grid productInfo"><article><h2>'+t('Как пользоваться','Getting started')+'</h2><p>'+(id==='pulse'?t('Нажми Pulse на вкладке с аудио и измени громкость. Для речи попробуй усиление диалогов. Здесь можно послушать демотрек или выбрать аудиофайл. Файл остаётся на устройстве.','Click Pulse on an audio tab and move the slider. Try dialogue boost for speech. Try the demo track or select a local audio file. It stays on this device.'):t('Нажми Alt + G на вкладке с видео. В меню Glide включи кнопку над роликом и обнови страницу. Крестик ставит видео на паузу, стрелка возвращает во вкладку. Для стандартного PiP нажми Alt + Shift + G.','Press Alt + G on a video tab. Enable the overlay in Glide and reload the tab. Close pauses video, the return button keeps playing. Alt + Shift + G opens native PiP.'))+'</p><p>'+change(id)+'</p>'+(id==='glide'?'<a class="btn" href="'+assets+'glide-lab/">'+t('Открыть полный плеер','Full player demo')+'</a>':btn('updates','Aven Update'))+'</article><article><h2>'+t('Вместе в Hub','Together in Hub')+'</h2><p>'+t('Управляй звуком вкладки прямо в мини-плеере. Включи Pulse на вкладке с видео, свяжи оба расширения в Hub и открой Mini Pulse в меню Glide.','Control tab audio from your floating player. Enable Pulse on your video tab, pair the extensions in Hub, then open Mini Pulse in Glide’s menu.')+'</p><div class="actions">'+btn('hub','Aven Hub','btn primary')+btn(id==='pulse'?'glide':'pulse',id==='pulse'?'Glide':'Pulse')+'</div></article></div>'
@@ -343,7 +344,7 @@ function wire(){
 }
 const repo='https://github.com/Dvizh-Labs/Aven'
 const external=(url,title)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+' ↗</a>'
-const archive={pulse:['5.2.1','5.0.1','5.0.0','4.9.2'],glide:['3.0.1','2.0.1','2.0.0','1.5.0'],'pulse-beta':['5.4.0','5.3.1','5.1.1','5.1.0','4.10.0'],'glide-beta':['4.5.0','4.3.0','4.1.0','4.0.0','3.1.1','2.2.0','2.1.0','1.6.0']}
+const archive={pulse:['6.0.0','5.2.1','5.0.1','5.0.0','4.9.2'],glide:['5.0.0','3.0.1','2.0.1','2.0.0','1.5.0'],'pulse-beta':['5.4.0','5.3.1','5.1.1','5.1.0','4.10.0'],'glide-beta':['4.5.0','4.3.0','4.1.0','4.0.0','3.1.1','2.2.0','2.1.0','1.6.0']}
 function rollback(id){
  const prefix=id.endsWith('-beta')?name(id)+'-Beta':name(id)
  return '<details><summary>'+t('Предыдущие версии','Older versions')+'</summary><p>'+t('Сохрани настройки через «Экспорт». Замени файлы в той же папке и перезагрузи расширение. Старые версии могут не распознать новые настройки.','Export your settings, replace files in the same folder and reload the extension. Older versions may not recognize newer settings.')+'</p><div class="actions">'+archive[id].map(v=>'<a class="btn" download href="'+assets+'downloads/'+prefix+'-'+v+'.zip">'+v+' ↓</a>').join('')+'</div></details>'
@@ -460,10 +461,11 @@ function personalize(){
  document.querySelectorAll('[data-offer]').forEach(box=>{
   const id=box.dataset.offer
   const installed=[id,id+'-beta'].filter(key=>valid(read(key)))
-  const key=installed.find(k=>compare(read(k),builds[k].version)<0)||installed[0]
+  const key=installed[0]
   if(!key){box.innerHTML=link(id);return}
   const version=read(key),outdated=compare(version,builds[key].version)<0
   box.innerHTML=btn(outdated?(key===id?'updates':'beta'):'hub',(outdated?t('Обновить','Update'):t('В Hub','Hub'))+' · '+(key===id?'':'Beta ')+version+(outdated?' → '+builds[key].version:''),'btn primary')
+  if(key!==id)box.innerHTML+=' '+btn('stable',t('Перейти на Stable','Switch to Stable'),'btn')
  })
 }
 function extras(){
@@ -512,6 +514,7 @@ function extras(){
   events.push(['Web 7.3',t('Отдельные карточки расширений в Hub, компактные обновления и новый тренажёр Chrome.','Individual Hub cards, compact updates and a new Chrome simulator.')])
   events.push(['Web 7.6',t('Новые беты Pulse и Glide, сравнение звука в Mini Pulse и сохранение пропорций Cinema.','Updated betas, Mini Pulse audio comparison and Cinema aspect lock.')])
   events.push(['Web 8.0',t('Общее обновление с откатом, три локальные копии и история Aven ID.','Paired updates with rollback, three local backups and Aven ID history.')])
+  events.push(['Pulse 6.1',change('pulse')],['Glide 5.1',change('glide')])
   $('#history').innerHTML='<article><h2>'+t('Как менялся Aven','Aven through the years')+'</h2><div class="actions">'+events.map(([title],i)=>'<button data-era="'+i+'">'+title+'</button>').join('')+'</div><p id="era" role="status"></p><h3>'+t('Главная · 7.0 слева, 7.2 справа','Homepage · 7.0 left, 7.2 right')+'</h3><div class="wipe"></div><input type="range" id="beforeafter" aria-label="7.0 / 7.2" value="50"></article>'
   const all=[...document.querySelectorAll('[data-era]')]
   all.forEach((b,i)=>b.onclick=()=>{all.forEach(el=>el.setAttribute('aria-pressed',el===b));$('#era').textContent=events[i][1]})

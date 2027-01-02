@@ -36,3 +36,32 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  assert p.evaluate('patch.dialog===12&&patch.space===5&&patch.eq.every(x=>x===1)')
  assert not errors,errors
  print('Settings layouts, ratio default, toggle and headset recall OK')
+ if not suffix:
+  p.set_content('<button id="swapVolume"></button><div id="rates"></div>')
+  pulse=(root/'Pulse/popup.js').read_text()
+  glide=(root/'Glide/popup.js').read_text()
+  p.add_script_tag(content="""(()=>{
+   const $=x=>document.querySelector(x),tr=x=>x,t=tr,maxHere=()=>window.limit
+   window.limit=180;window.s={vol:150}
+   function change(patch){Object.assign(s,patch);paintSwap()}
+   function refresh(action,rate){window.speed=rate;current.rate=rate;displayRates()}
+  """+pulse[pulse.index('let otherLevel'):pulse.index('function draw()')]+"""
+   paintSwap()
+   let current={rate:1,duration:20}
+  """+Path('stable/quick.js').read_text()+"""
+   displayRates()
+   window.live=()=>{current.duration=0;displayRates()}
+  })()""")
+  assert Path('stable/quick.js').read_text() in glide
+  p.click('#swapVolume')
+  assert p.evaluate('s.vol===50')
+  p.evaluate('limit=120')
+  p.click('#swapVolume')
+  assert p.evaluate('s.vol===120')
+  p.click('#swapVolume',modifiers=['Shift'])
+  assert p.inner_text('#swapVolume')=='⇄ 120%'
+  p.click('[data-rate="1.5"]')
+  assert p.evaluate("speed===1.5") and p.get_attribute('[data-rate="1.5"]','aria-pressed')=='true'
+  p.evaluate('live()')
+  assert p.is_hidden('#rates') and not errors,errors
+  print('Swap, volume cap, memory, playback presets and live visibility OK')
