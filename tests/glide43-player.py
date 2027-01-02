@@ -67,6 +67,17 @@ with sync_playwright() as p:
   t.evaluate("press('Period')")
   assert t.evaluate("Math.abs(v.currentTime-.4)<.05")
   t.evaluate("()=>{v.playbackRate=1;v.play()}");t.wait_for_function("!v.paused&&!v.seeking",polling=65)
+  assert t.evaluate("""()=>{
+   const choices=[...pip.document.querySelectorAll('button[data-width]')]
+   const resize=pip.resizeTo,results=[]
+   try{
+    pip.resizeTo=(x,y)=>results.push([x,y])
+    for(const btn of choices)btn.click()
+   }finally{pip.resizeTo=resize}
+   return choices.map(x=>x.dataset.width).join()==='320,480,720' && results.length===3 &&
+     results.every(([x,y])=>x>0&&y>0&&x<=pip.screen.availWidth&&y<=pip.screen.availHeight)
+  }""")
+  print("Window size choices and bounds OK")
   print("Loop, hold speed, blur restore, digit seek, undo and fine step OK")
  t.wait_for_function('!ccBtn.hidden',polling=60)
  t.evaluate("ccBtn.click()")

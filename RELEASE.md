@@ -1,3 +1,9 @@
+## Pulse 6.2 · Glide 5.2
+
+В Cinema открой «••• → Размер окна» и выбери ширину 320, 480 или 720 пикселей. Размер зависит от пропорций видео, экрана и ограничений браузера. В игровом режиме панель обновляется реже. В Pulse уменьшилось число вычислений при защите от пиков и фоновых проверок при приглушении.
+
+In Cinema, choose a width of 320, 480 or 720 pixels under ••• → Window size. The final size depends on the screen, aspect ratio and browser. Game mode updates controls less often. Pulse reduces peak limiter calculations and background ducking checks.
+
 # Aven 8 · Pulse 6 / Glide 5
 
 Распакуй каждый ZIP отдельно. Для обновления сохрани прежний путь к manifest.json и перезагрузи расширение в chrome://extensions. При переходе с Beta экспортируй настройки, отключи бету, загрузи стабильную папку и импортируй JSON. Не удаляй старую папку до проверки.

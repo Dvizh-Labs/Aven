@@ -11,7 +11,7 @@ for product in ('Pulse','Glide'):
  for beta in [False,True]:
   manifest=json.loads(json.dumps(base))
   if not beta:
-   manifest["version"]="6.1.0" if product=="Pulse" else "5.1.0"
+   manifest["version"]="6.2.0" if product=="Pulse" else "5.2.0"
    manifest["version_name"]=manifest["version"]
   if beta:
    manifest['name']=product+' Beta'

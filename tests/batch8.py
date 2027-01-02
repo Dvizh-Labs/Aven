@@ -20,8 +20,8 @@ with sync_playwright() as p:
  t.on('pageerror',lambda err:errors.append(str(err)))
  t.add_init_script("""window.showDirectoryPicker=async()=>window.chosen
  document.addEventListener('DOMContentLoaded',()=>{
- document.documentElement.setAttribute('data-aven-pulse','6.0.0')
- document.documentElement.setAttribute('data-aven-glide','5.0.0')
+ document.documentElement.setAttribute('data-aven-pulse','6.1.0')
+ document.documentElement.setAttribute('data-aven-glide','5.1.0')
  })""")
  t.goto(url+'#stable')
  t.wait_for_timeout(500)
@@ -49,7 +49,7 @@ with sync_playwright() as p:
   t.click('[data-folder="'+id+'"] .pick')
   t.wait_for_function("!FolderUpdates.busy()")
   assert not errors,errors
- make('g','Glide-5.0.0.zip')
+ make('g','Glide-5.1.0.zip')
  orig=snapshot('g')
  choose('pulse','g')
  assert 'manifest.json' in t.inner_text('[data-folder=pulse] .message')
@@ -61,13 +61,13 @@ with sync_playwright() as p:
  t.unroute(target)
  choose('glide','g')
  assert snapshot('g')==orig
- make('p','Pulse-6.0.0.zip')
+ make('p','Pulse-6.1.0.zip')
  old=snapshot('p')
  choose('pulse','p')
  t.evaluate("""()=>{
  const write=FileSystemFileHandle.prototype.createWritable
  FileSystemFileHandle.prototype.createWritable=function(...args){
-  if(this.name==='popup43.css'){FileSystemFileHandle.prototype.createWritable=write;throw Error('second folder failure')}
+  if(this.name==='audio.js'){FileSystemFileHandle.prototype.createWritable=write;throw Error('second folder failure')}
   return write.apply(this,args)
  }
  }""")

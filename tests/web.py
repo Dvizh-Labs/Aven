@@ -43,7 +43,21 @@ with sync_playwright() as p:
  t.wait_for_function("document.querySelector('#state-pulse').textContent.includes('Актуальная')")
  t.set_input_files('[data-app=glide]','Pulse/manifest.json')
  t.wait_for_function("document.querySelector('#state-glide').textContent.includes('Проверь')")
+ t.evaluate("document.documentElement.setAttribute('data-beta-pulse','5.8.0');location.hash='beta'")
+ t.wait_for_function("location.hash==='#stable' && !!document.querySelector('#state-pulse')")
+ assert not t.locator('a[href="#beta"],a[href*="-Beta-"]').count()
+ t.evaluate("location.hash='hub'")
+ t.wait_for_selector('[data-beta-settings]')
+ assert not t.locator('a[href="#beta"]').count()
+ t.evaluate("location.hash='updates'")
+ t.wait_for_selector('[data-folder=pulse]',state='attached')
+ assert not t.locator('[data-folder=pulse-beta]').count()
  for route in ['updates','beta']:
+  if route=='beta':
+   t.evaluate("builds.pulse.version='5.7.0';location.hash='beta'")
+   t.wait_for_selector('#state-pulse-beta')
+   assert not t.locator('#state-glide-beta').count()
+   t.evaluate("builds.glide.version='4.8.0';render()")
   t.evaluate('route=>location.hash=route',route)
   for id in ['pulse','glide']:
    key=id+('-beta' if route=='beta' else '')

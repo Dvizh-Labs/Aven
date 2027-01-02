@@ -23,7 +23,8 @@ with sync_playwright() as p:
  document.documentElement.setAttribute('data-beta-pulse','5.4.0')
  document.documentElement.setAttribute('data-beta-glide','4.5.0')
  })""")
- t.goto(url+'#beta')
+ t.goto(url)
+ t.evaluate("builds.glide.version='4.8.0';builds.pulse.version='5.7.0';location.hash='beta'")
  t.wait_for_timeout(500)
  t.evaluate("document.querySelectorAll('.versionRow').forEach(el=>el.open=true)")
  def make(id,filename):

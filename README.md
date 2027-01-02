@@ -10,20 +10,19 @@
 
 | Расширение | Что умеет | Версия |
 | :--- | :--- | :--- |
-| <img src="Pulse/icon.png" width="32" alt=""> **[Pulse](Pulse/)** | Приглуши музыку в одной вкладке и сделай речь громче в другой. Для фильмов есть усиление диалогов, для игр — плавающий микшер. | [6.1.0 · ZIP](downloads/Pulse-6.1.0.zip?raw=true) |
-| <img src="Glide/128.png" width="32" alt=""> **[Glide](Glide/)** | Вынеси видео поверх других окон. Перематывай запись, меняй скорость и громкость прямо в мини-плеере. | [5.1.0 · ZIP](downloads/Glide-5.1.0.zip?raw=true) |
+| <img src="Pulse/icon.png" width="32" alt=""> **[Pulse](Pulse/)** | Приглуши музыку в одной вкладке и сделай речь громче в другой. Для фильмов есть усиление диалогов, для игр — плавающий микшер. | [6.2.0 · ZIP](downloads/Pulse-6.2.0.zip?raw=true) |
+| <img src="Glide/128.png" width="32" alt=""> **[Glide](Glide/)** | Вынеси видео поверх других окон. Перематывай запись, меняй скорость и громкость прямо в мини-плеере. | [5.2.0 · ZIP](downloads/Glide-5.2.0.zip?raw=true) |
 
 **[Как обновиться, связать расширения и проверить новые сборки](CHECKLIST.md)**
 
 ## [Aven Web 8.0](https://dvizh-labs.github.io/Aven/)
 
-[Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore) · [Beta](https://dvizh-labs.github.io/Aven/#beta)
+[Playground](https://dvizh-labs.github.io/Aven/#playground) · [Update](https://dvizh-labs.github.io/Aven/#updates) · [Restore](https://dvizh-labs.github.io/Aven/#restore)
 
-[Открыть Aven](https://dvizh-labs.github.io/Aven/). Сборки можно скачать из этого репозитория. Для проверки бета-версий отключи основную сборку и загрузи отдельную папку. Не заменяй ей основную версию.
+[Открыть Aven](https://dvizh-labs.github.io/Aven/). Сборки можно скачать из этого репозитория.
 
-[Pulse Beta 5.8.0](downloads/Pulse-Beta-5.8.0.zip?raw=true) · [Glide Beta 4.9.0](downloads/Glide-Beta-4.9.0.zip?raw=true)
 
-[Сравнить три стиля Glide Beta в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
+[Сравнить три стиля Glide в браузере](https://dvizh-labs.github.io/Aven/docs/glide-lab/)
 
 ## Aven ID · закрытый тест
 
