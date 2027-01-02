@@ -37,7 +37,9 @@ with sync_playwright() as p:
  t.wait_for_selector('#state-glide')
  t.evaluate("document.documentElement.setAttribute('data-aven-glide','2.0.0')")
  assert 'Есть обновление' in t.inner_text('#state-glide')
- t.set_input_files('[data-app=pulse]','Pulse/manifest.json')
+ import zipfile
+ with zipfile.ZipFile('downloads/'+t.evaluate('builds.pulse.file')) as z:
+  t.set_input_files('[data-app=pulse]',dict(name="manifest.json",mimeType='application/json',buffer=z.read('Pulse/manifest.json')))
  t.wait_for_function("document.querySelector('#state-pulse').textContent.includes('Актуальная')")
  t.set_input_files('[data-app=glide]','Pulse/manifest.json')
  t.wait_for_function("document.querySelector('#state-glide').textContent.includes('Проверь')")
@@ -45,6 +47,8 @@ with sync_playwright() as p:
   t.evaluate('route=>location.hash=route',route)
   for id in ['pulse','glide']:
    key=id+('-beta' if route=='beta' else '')
+   t.wait_for_selector('#download-'+key,state='attached')
+   t.locator('#download-'+key).evaluate("el=>el.closest('details').open=true")
    t.wait_for_selector('#download-'+key+' a')
    with t.expect_download(timeout=15000) as result:
     t.locator('#download-'+key+' a').click()

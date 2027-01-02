@@ -493,3 +493,11 @@ main #builds .update-card{margin:0;padding:0;background:var(--surface);min-width
 .light .glide-feature .watch .chips button[aria-pressed=true]{background:#ffdbbf;color:#34150b}
 @media(max-width:600px){.feature.pulse-feature h1,.feature.glide-feature h1{font-size:clamp(30px,9vw,46px)}}
 @media(prefers-reduced-motion:reduce){.hero .wave{animation:none!important;transition:none!important}}
+
+.updateGuide{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:16px 0 22px;font-size:14px;line-height:1.5;color:var(--muted)}
+.updateGuide span{max-width:78ch}.updateGuide a{white-space:nowrap}
+.cloudHistory details,.folder .versions{margin-block:14px;border-top:1px solid #8697ad40;padding-top:12px}
+.cloudHistory .actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cloudHistory small{margin-right:auto;font-variant-numeric:tabular-nums}
+#library small[role=status]:not(:empty){display:block;padding:12px 0;font-weight:600}
+@media(max-width:640px){.updateGuide{align-items:start;flex-direction:column;gap:6px}}

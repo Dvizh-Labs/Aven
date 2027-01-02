@@ -15,10 +15,17 @@ with sync_playwright() as p:
  document.documentElement.setAttribute('data-'+(id.includes('beta')?'beta':'aven')+'-'+id.split('-')[0],builds[id].version)
  }""")
  t.evaluate("""for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-plus-"+id,"1")""")
+ t.evaluate('for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-main-plus-"+id,"1")')
+ t.wait_for_selector('#mainLink [data-pair=stable]')
+ assert t.locator('#mainLink [data-shared=stable]').count()>=4
  t.click('[data-pair=beta]')
  t.evaluate("""for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-mini-"+id,"on")""")
  t.wait_for_selector("#betaLink [data-mini=disconnect]")
  assert t.locator("#betaLink [data-pair]").is_hidden()
+ assert t.locator("#mainLink [data-pair]").is_visible()
+ t.evaluate('for(const id of ["pulse","glide"])document.documentElement.setAttribute("data-main-mini-"+id,"sync")')
+ t.wait_for_selector('#mainLink [data-main-mini=mirror-off]')
+ assert t.locator('#betaLink [data-mini=mirror-on]').is_visible()
  t.locator("[data-panel]").nth(1).click()
  t.locator('#library details:first-of-type summary').scroll_into_view_if_needed();t.wait_for_timeout(450);t.click('#library details:first-of-type summary')
  codes=[]

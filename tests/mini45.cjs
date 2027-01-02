@@ -1,10 +1,11 @@
 // Exercise the shipped workers with isolated message buses and an in-memory audio channel.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process')
+const stable=process.argv.includes('--stable')
 const builds=JSON.parse(fs.readFileSync('docs/releases.js','utf8').split('=')[1].split(';')[0])
 const a='a'.repeat(32),b='b'.repeat(32),peers={}
 let channel={site:'example.org',vol:70,mode:'flat',game:false},writes=0
 function extension(product,id,peer){
- const file=n=>execFileSync('unzip',['-p','downloads/'+builds[product.toLowerCase()+'-beta'].file,product+'-Beta/'+n],{encoding:'utf8'})
+ const file=n=>execFileSync('unzip',['-p','downloads/'+builds[product.toLowerCase()+(stable?'':'-beta')].file,product+(stable?'/':'-Beta/')+n],{encoding:'utf8'})
  const messages=[],external=[],changed=[],hook={addListener(){}}
  const data={pairedId:peer,prefs:{max:300,theme:'auto'},personal:{sites:{'example.org':{cap:120}}},theme:'dark'}
  const local={get:async key=>typeof key==='object'&&!Array.isArray(key)?{...key,...data}:{...data},set:async patch=>{
@@ -49,5 +50,5 @@ function extension(product,id,peer){
  assert.equal(channel.game,false);assert.equal(glide.data.pure,false)
  await pulse.hub('disconnect')
  assert.equal(await mini({vol:33}),null)
- console.log('Beta pairing controls, sender scope, caps, EQ, mute, theme sync, profile restore, disconnect OK')
+ console.log(stable?'Stable pair OK':'Beta pairing controls, sender scope, caps, EQ, mute, theme sync, profile restore, disconnect OK')
 })()

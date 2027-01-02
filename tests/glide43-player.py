@@ -1,10 +1,11 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import threading,os,json,tempfile,zipfile
+suffix='' if os.getenv('STABLE') else '-beta'
 builds=json.loads(Path('docs/releases.js').read_text().split('=',1)[1].strip().rstrip(';'))
 tmp=tempfile.TemporaryDirectory()
-with zipfile.ZipFile('downloads/'+builds['glide-beta']['file']) as z:z.extractall(tmp.name)
-root=Path(tmp.name)/'Glide-Beta'
+with zipfile.ZipFile('downloads/'+builds['glide'+suffix]['file']) as z:z.extractall(tmp.name)
+root=Path(tmp.name)/('Glide'+suffix.title())
 
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 class Quiet(SimpleHTTPRequestHandler):

@@ -104,36 +104,56 @@ const FolderUpdates=(()=>{
   try{await writer.write(bytes);await writer.close()}catch(e){await writer.abort().catch(()=>{});throw e}
   if(!same(await readBytes(dir,key),bytes))throw Error('Verification: '+key)
  }
- async function apply(plan,onstep){
-  const {id,dir,version,keys,before,after}=plan
-  const touched=[]
-  const check=async k=>{
-   if(!same(await readBytes(dir,k),before[k]))fail('Файлы изменились. Выбери папку заново.','Files changed. Select folder again.')
+ async function unchanged(plan,key){
+  if(!same(await readBytes(plan.dir,key),plan.before[key]))
+   fail('Файлы изменились. Выбери папку заново.','Files changed. Select the folder again.')
+ }
+ async function stage(plan){
+  const {id,version,before}=plan
+  for(const key of Object.keys(before))await unchanged(plan,key)
+  const zip=archiveCopy(label(id).replace(' ','-'),before)
+  const hash=await digest(await zip.arrayBuffer())
+  const previous=await store('backup:'+id)
+  const history=previous?[{version:previous.version,zip:previous.zip,at:previous.at,hash:previous.hash},...(previous.history||[])]:[]
+  await store('backup:'+id,{zip,hash,version,at:Date.now(),history:history.filter(x=>x.hash!==hash).slice(0,2)})
+  const check=await store('backup:'+id)
+  if(await digest(await check.zip.arrayBuffer())!==hash)throw Error('Backup verification')
+ }
+ async function transaction(items){
+  const journal=[]
+  // Validate and persist all backups before opening any file for writing.
+  for(const item of items){
+   item.box.querySelector('.message').textContent=t('Проверяю файлы и создаю копию…','Checking files and creating backup…')
+   await stage(item)
   }
-  for(const k of Object.keys(before))await check(k)
-  const zip=archiveCopy(id.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join('-'),before)
-  try{await store('backup:'+id,{zip,version})}catch{fail('Не удалось сохранить копию в браузере. Запись отменена.','Cannot save a local backup. Update cancelled.')}
   try{
-   for(const key of keys){
-    await check(key)
-    touched.push(key)
-    await replace(dir,key,after[key])
-    onstep(touched.length,keys.length)
+   for(const item of items){
+    const {box,keys,dir,after}=item,bar=box.querySelector('progress')
+    bar.hidden=false;bar.max=keys.length;bar.value=0
+    for(const key of keys){
+     await unchanged(item,key)
+     journal.push([item,key])
+     await replace(dir,key,after[key])
+     bar.value++
+     box.querySelector('.message').textContent=bar.value+' / '+keys.length
+    }
+   }
+   for(const {dir,after} of items)for(const [key,bytes] of Object.entries(after)){
+    if(!same(await readBytes(dir,key),bytes))throw Error('Verification')
    }
   }catch(e){
-   if(!touched.length)throw e
    let restored=true
-   for(const k of touched.reverse()){
+   for(const [{dir,before,after},key] of journal.reverse()){
     try{
-     const now=await readBytes(dir,k)
-     if(same(now,before[k]))continue
-     if(!same(now,after[k])&&now?.length!==0){restored=false;continue}
-     if(before[k])await replace(dir,k,before[k])
-     else await dir.removeEntry(k)
+     const now=await readBytes(dir,key)
+     if(same(now,before[key]))continue
+     if(!same(now,after[key])&&!(before[key]===null&&now?.length===0)){restored=false;continue}
+     if(before[key])await replace(dir,key,before[key])
+     else await dir.removeEntry(key)
     }catch{restored=false}
    }
-   if(!restored)fail('Откат не завершён. Распакуй резервную копию в прежнюю папку.','Rollback incomplete. Extract the backup over this folder.')
-   fail('Не удалось записать файлы. Изменения отменены.','Write failed. Changes rolled back.')
+   if(!restored)fail('Откат не завершён. Проверь папки и скачай копии.','Rollback incomplete. Check folders and download backups.')
+   fail('Ошибка записи. Изменения отменены во всех выбранных папках.','Write failed. Changes rolled back in all selected folders.')
   }
  }
  function card(id){
@@ -153,12 +173,24 @@ const FolderUpdates=(()=>{
   if(busy||!items.length)return
   lock(true)
   try{
-   for(const item of items){
-    const {id,box}=item,bar=box.querySelector('progress'),out=box.querySelector('.message')
-    bar.hidden=false;bar.max=item.keys.length;bar.value=0
-    out.textContent=t('Сохраняю копию и обновляю…','Backing up and updating…')
+   try{
+    if(navigator.locks)await navigator.locks.request('aven-files-v8',{ifAvailable:true},lock=>{
+     if(!lock)fail('Обновление уже идёт в другой вкладке.','Another tab is updating.')
+     return transaction(items)
+    })
+    else await transaction(items)
+   }catch(e){
+    for(const {id,box} of items){
+     box.querySelector('.message').textContent=message(e)
+     box.querySelector('progress').hidden=true
+     plans.delete(id);box.querySelector('.review').replaceChildren()
+     await showBackup(id,box)
+    }
+    return
+   }
+   for(const {id,box} of items){
+    const bar=box.querySelector('progress'),out=box.querySelector('.message')
     try{
-     await apply(item,(n,total)=>{bar.value=n;out.textContent=n+' / '+total})
      const state=$('#state-'+id)
      if(state)state.textContent=t('Осталось перезагрузить расширение','Reload your extension to finish')
      const manual=$('#download-'+id+' a')
@@ -188,10 +220,23 @@ const FolderUpdates=(()=>{
   const stored=await store('backup:'+id).catch(()=>null)
   if(!stored||!box.isConnected||!valid(stored.version)||!(stored.zip instanceof Blob))return
   const a=box.querySelector('.copy')
-  if(a.href)URL.revokeObjectURL(a.href)
-  a.href=URL.createObjectURL(stored.zip);urls.add(a.href)
-  a.download=label(id).replace(' ','-')+'-backup-'+stored.version+'.zip'
-  a.textContent=t('Скачать копию ','Download backup ')+stored.version;a.hidden=false
+  box.querySelector('.versions')?.remove()
+  const history=document.createElement('details'),title=document.createElement('summary')
+  title.textContent=t('Предыдущие копии программы','Earlier program backups')
+  history.className='versions';history.append(title)
+  const entries=[stored,...(stored.history||[])]
+  for(const [i,record] of entries.entries()){
+   if(!(record.zip instanceof Blob)||!valid(record.version))continue
+   const link=i?document.createElement('a'):a
+   if(link.href){URL.revokeObjectURL(link.href);urls.delete(link.href)}
+   link.href=URL.createObjectURL(record.zip);urls.add(link.href)
+   link.download=label(id).replace(' ','-')+'-backup-'+record.version+'-'+(record.at||0)+'.zip'
+   link.textContent=t('Скачать копию ','Download backup ')+record.version+(record.at?' · '+new Date(record.at).toLocaleString(en?'en-GB':'ru-RU'):'')
+   link.hidden=false
+   if(i){link.className='copy';history.append(link)}
+  }
+  if(history.children.length>1)a.after(history)
+
  }
  function mount(box){
   const id=box.dataset.folder,q=sel=>box.querySelector(sel),saved=q('.saved'),forget=q('.forget'),out=q('.message'),review=q('.review')

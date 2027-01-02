@@ -9,6 +9,9 @@ for product in ('Pulse','Glide'):
  base=json.loads((root/'manifest.json').read_text())
  for beta in [False,True]:
   manifest=json.loads(json.dumps(base))
+  if not beta:
+   manifest["version"]="6.0.0" if product=="Pulse" else "5.0.0"
+   manifest["version_name"]=manifest["version"]
   if beta:
    manifest['name']=product+' Beta'
    manifest['version']='5.8.0' if product=='Pulse' else '4.9.0'
@@ -32,7 +35,7 @@ for product in ('Pulse','Glide'):
      if f.name in ('README.txt','README.md'):data=Path('beta/README.md').read_bytes()
      if f.name=='worker.js':data=data.replace('Glide · Alt+G'.encode(),b'Glide Beta')
     if f.name=='manifest.json':data=json.dumps(manifest,ensure_ascii=False,indent=2).encode()
-    if beta:
+    if beta or f.name in ('player.js','popup.js'):
      if f.name=='aven.js':data=data.replace(b'data-aven-',b'data-beta-').replace(b'data-settings',b'data-beta-settings')
      if f.name=='player.js':
       data=data.replace(b"const change=n=>",b"""if(e.code==='KeyJ'||e.code==='KeyL'||e.code==='KeyK'){
@@ -55,14 +58,14 @@ document.querySelector('#num').addEventListener('keydown',event=>{
 """
      if glide_beta and f.name=='player.js':(lab/'player.js').write_bytes(data.replace(b'window.documentPictureInPicture',b'previewPip').replace(b'w.close()',b'finishPreview()').replace(b'w.resizeTo(',b'resizePreview('))
      if f.name=='README.txt':data=b'Beta build. Shortcuts are not preassigned. Open from the toolbar.\n'+data
-    if beta and f.name=='worker.js' and product=='Pulse':
+    if f.name=='worker.js' and product=='Pulse':
      text=data.decode()
      text=text[:text.index('// Never start capture remotely.')]+Path('beta/pulse-control.js').read_text()+text[text.index("importScripts('bridge.js')"):]
      text=text.replace(" if(op==='list')return states()", " if(op==='miniControl')return miniControl({id,patch})\n if(op==='list')return states()")
      text=text.replace("['prefs','personal']", "['prefs','personal','avenGame']")
      text=text.replace("\n s.vol=clamp(s.vol,maxFor(s.site))", "\n if(!all[id]&&data.avenGame&&!s.privateMode){s.avenGameBefore=!!s.game;s.game=true}\n s.vol=clamp(s.vol,maxFor(s.site))")
      data=text.encode()
-    if beta and f.name=='bridge.js':
+    if f.name=='bridge.js':
      text=data.decode().replace("'game','eco','normal','light'", "'play','watch','game','eco','normal','light'")
      text=text.replace("const mode=m.mode,theme=", "const mode=m.mode,game=mode==='game'||mode==='play',theme=")
      text=text.replace("eco:mode!=='normal'","eco:game||mode==='eco'")
@@ -76,9 +79,9 @@ document.querySelector('#num').addEventListener('keydown',event=>{
      await chrome.storage.local.set({...patch,gaming:game,eco:mode==='eco'||mode==='play'})
     }''')
      data=Path('beta/shared.js').read_bytes()+text.encode()
-    if beta and f.name=='aven.js':
+    if f.name=='aven.js':
      data=data.replace(b"'game','eco','normal','light'",b"'play','watch','game','eco','normal','light'")+b'\n'+Path('beta/hub-content.js').read_bytes()
-    if glide_beta:
+    if product=='Glide':
      ui=Path('beta/glide')
      if f.name in ('16.png','48.png','128.png','settings.js','settings.html'):data=(ui/f.name).read_bytes()
      if f.name=='settings.html':
@@ -190,10 +193,23 @@ document.querySelector('#num').addEventListener('keydown',event=>{
       assert data.count(anchor)==1
       data=data.replace(anchor,(ui/'window.js').read_bytes()+(ui/'cinema.js').read_bytes()+anchor)
       data=data.replace(" choice(t('Масштаб'".encode()," const fit=choice(t('Масштаб'".encode()).replace(b' const sleep=choice',b" if(cfg.contain===false){fit.value='cover';fit.onchange()}\n const sleep=choice")
-    if beta:
-     if product=='Pulse':data=tune(f.name,data)
-     if f.name in ('popup43.css','settings43.css','popup.css','settings.css'):
-      data+=b'\n'+Path('beta/surface.css').read_bytes()
+    if product=='Pulse':data=tune(f.name,data)
+    if f.name in ('popup43.css','settings43.css','popup.css','settings.css'):
+     data+=b'\n'+Path('beta/surface.css').read_bytes()
+    if not beta and f.suffix in ('.html','.js','.txt','.md'):
+     data=data.replace(b'5.8 Beta',b'6.0').replace(b'4.9 Beta',b'5.0').replace(b'4.9 BETA',b'5.0').replace(b'Glide 4 Beta',b'Glide 5').replace(b'Pulse Beta',b'Pulse').replace(b'Glide Beta',b'Glide').replace(b'/Aven/#beta',b'/Aven/#updates')
+     if f.name=='customize.js':
+      data=data.replace(b"'library','personal']",b"'library','personal','headset8']").replace(b"return {prefs:{...defaults",b"return {headset8:d.headset8||null,prefs:{...defaults")
+     if f.name=='personal.js':
+      data=data.replace(b' return {prefs,profiles,library,personal:',b""" const h=raw.headset8
+ if(h!=null&&(!object(h)||!Array.isArray(h.eq)||h.eq.length!==10||!h.eq.every(v=>int(v,-12,12))||!int(h.dialog,0,100)||!int(h.space,0,100)))bad()
+ return {...(h?{headset8:{eq:h.eq,dialog:h.dialog,space:h.space}}:{}),prefs,profiles,library,personal:""")
+     if f.name=='aven.js':
+      data=data.replace(b"btn?.dataset.pair==='beta'",b"btn?.dataset.pair==='stable'").replace(b'btn?.dataset.mini',b'btn?.dataset.mainMini')
+      for attr in ('plus','mini','result'):
+       data=data.replace(('data-'+attr+'-').encode(),('data-main-'+attr+'-').encode())
+     if f.name in ('README.md','README.txt'):
+      data=Path('RELEASE.md').read_bytes()
     archive.writestr(ZipInfo(folder+'/'+f.name),data,compress_type=ZIP_DEFLATED)
   target=Path('docs/downloads')/name
   target.write_bytes(path.read_bytes())

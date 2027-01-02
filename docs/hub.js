@@ -3,13 +3,14 @@ function hubActions(){
  return ['stable','beta'].map(channel=>{
   const suffix=channel==='beta'?'-beta':''
   if(!ids.every(id=>root.hasAttribute('data-bridge-'+id+suffix)))return ''
-  if(suffix&&ids.every(id=>root.hasAttribute('data-plus-'+id)))return betaLink()
+  if(suffix&&ids.every(id=>root.hasAttribute('data-plus-'+id)))return betaLink('beta')
+  if(!suffix&&ids.every(id=>root.hasAttribute('data-main-plus-'+id)))return betaLink('stable')
   const modes={game:t('Игра','Game'),eco:t('Экономия','Eco'),normal:t('Обычный','Normal'),auto:t('Система','System'),light:t('Светлая','Light'),dark:t('Тёмная','Dark')}
   return '<section class="link-tools"><div class="actions"><button class="primary" data-pair="'+channel+'">'+t('Связать','Pair')+' Mini Pulse · '+(suffix?'Beta':'Stable')+'</button></div><details><summary>'+t('Общие настройки','Shared settings')+'</summary><p>'+t('Для активных вкладок Pulse и следующего окна Glide.','For active Pulse tabs and the next Glide window.')+'</p><div class="actions">'+Object.entries(modes).map(([mode,label])=>'<button data-shared="'+channel+'" data-mode="'+mode+'">'+label+'</button>').join('')+'</div></details><small role="status"></small></section>'
  }).join('')
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('button[data-pair],button[data-shared],button[data-mini]')
+ const b=e.target.closest('button[data-pair],button[data-shared],button[data-mini],button[data-main-mini]')
  if(!b||!e.isTrusted)return
  const section=b.closest('.link-tools'),out=section.querySelector('small'),pair=b.dataset.pair
  const suffix=b.dataset.mini||(pair||b.dataset.shared)==='beta'?'-beta':''
@@ -17,8 +18,8 @@ document.addEventListener('click',e=>{
  const buttons=section.querySelectorAll('button')
  buttons.forEach(el=>el.disabled=true)
  setTimeout(()=>{
-  if(b.dataset.mini){
-   const ok=ids.every(id=>document.documentElement.getAttribute('data-result-'+id)==='yes')
+  if(b.dataset.mini||b.dataset.mainMini){
+   const ok=ids.every(id=>document.documentElement.getAttribute((b.dataset.mainMini?'data-main-result-':'data-result-')+id)==='yes')
    out.textContent=ok?t('Готово','Done'):t('Проверь оба расширения и повтори.','Check both extensions and retry.')
    buttons.forEach(el=>el.disabled=false)
    refreshLink()
@@ -85,7 +86,8 @@ function mountLibrary(box){
  add('summary','Aven ID',account)
  async function request(path,method='GET',body){
   const key=avenCloud.key,headers={apikey:key,'Content-Type':'application/json'}
-  if(method==='POST'&&path.startsWith('/rest/'))headers.Prefer='resolution=merge-duplicates'
+  if(path.startsWith('/rest/v1/aven_vault')&&method!=='GET')headers.Prefer='return=representation'
+  else if(method==='POST'&&path.startsWith('/rest/'))headers.Prefer='resolution=merge-duplicates'
   if(avenSession)headers.Authorization='Bearer '+avenSession.access_token
   const current=avenSession
   const response=await fetch(avenCloud.url+path,{method,headers,body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)})
@@ -96,8 +98,10 @@ function mountLibrary(box){
    fail('Сессия закончилась. Войди заново.','Session expired. Sign in again.')
   }
   if(!response.ok&&path==='/auth/v1/verify')fail('Проверь код или запроси новый.','Check the code or request a new one.')
+  if(response.status===409)fail('Копия уже изменилась. Обнови список.','Backup changed. Refresh the list.')
   if(!response.ok)throw Error()
   const text=await response.text()
+  if(current!==avenSession)throw Error()
   if(text)return JSON.parse(text)
  }
  const route='/rest/v1/aven_vault'
@@ -132,6 +136,7 @@ function mountLibrary(box){
   const nick=field(profile,t('Имя','Name'))
   nick.maxLength=40
   const access=add('p','',profile)
+  account.open=true
   const session=avenSession
   const loadProfile=async()=>{
    const [names,products]=await Promise.all([request('/rest/v1/aven_profiles?select=display_name'),request('/rest/v1/aven_beta?select=product')])
@@ -157,34 +162,78 @@ function mountLibrary(box){
    await request('/rest/v1/aven_feedback','POST',{product:product.value,message:msg.value.trim()})
    msg.value='';note.textContent=t('Спасибо за отзыв!','Thanks for your feedback!')
   })
-  add('p',t('Загрузка заменяет прошлую копию. В JSON могут быть адреса сайтов. Скачанный файл импортируй в настройках расширения.','Uploads replace the previous copy. JSON may include site addresses. Import the downloaded file in extension settings.'),account)
+  add('p',t('Настройки загружаются только по твоей команде. В JSON могут быть домены сайтов. Хранятся текущая и до трёх прошлых версий каждого набора.','Uploads are manual. JSON may include site domains. Each backup retains up to three previous versions.'),account)
   const file=field(account,'JSON','file');file.accept='.json'
-  const save=async(app,payload)=>{
-   if(!confirm(t('Заменить личную копию в облаке? ','Replace your private cloud copy? ')+app))return
-   await request(route+'?on_conflict=owner,app','POST',{owner:avenSession.user.id,app,payload})
-   note.textContent=t('Сохранено','Saved')
+  const history=add('div','',account)
+  history.className='cloudHistory'
+  const apps=['Pulse','Glide','Presets']
+  const path=app=>route+'?app=eq.'+app
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
+  function validate(app,v){
+   if(app==='Presets'){
+    if(Array.isArray(v)&&v.length<=1000&&v.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&r[0].length<=26&&/^P49-[\w-]{34}$/.test(r[1])))return
+   }else if(v?.app===app&&v.schema===1&&(app==='Pulse'?object(v.prefs)&&object(v.personal):app==='Glide'&&object(v.data?.sites)))return
+   fail('Ожидается экспорт настроек Pulse или Glide.','Expected a Pulse or Glide settings export.')
+  }
+  const conflict=()=>fail('Копия изменилась. Обнови список и проверь версию.','Backup changed. Refresh the list and check the version.')
+  const when=r=>'v'+r.revision+(r.saved_at?' · '+new Date(r.saved_at).toLocaleString(document.documentElement.lang||'ru'):'')
+  async function save(app,payload,expected){
+   validate(app,payload)
+   const rows=await request(path(app)+'&select=revision,saved_at')
+   const current=rows[0]
+   if(expected!==undefined&&expected!==current?.revision)conflict()
+   if(!confirm(app+' · '+(current?when(current):t('Первая копия','First backup'))+'\n'+t('Сохранить в облаке? Останутся три предыдущие версии.','Save to cloud? Up to three earlier versions will remain.')))return
+   const written=current?await request(path(app)+'&revision=eq.'+current.revision+'&select=revision','PATCH',{payload}):await request(route+'?select=revision','POST',{owner:session.user.id,app,payload})
+   if(!written?.length)conflict()
+   history.replaceChildren()
+   note.textContent=t('Сохранено','Saved')+' · '+app+' v'+written[0].revision
+  }
+  function download(app,r){
+   validate(app,r.payload)
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(r.payload)],{type:'application/json'}))
+   a.download=app+'-v'+r.revision+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
   }
   act(account,t('Загрузить JSON','Upload JSON'),async()=>{
-   const f=file.files[0];if(!f||f.size>1000000)throw Error()
+   const f=file.files[0];if(!f||f.size>1000000)fail('Выбери JSON до 1 МБ.','Select JSON up to 1 MB.')
    const v=JSON.parse(await f.text())
-   if(v.schema!==1||!(v.app==='Pulse'&&v.prefs&&v.personal||v.app==='Glide'&&v.data?.sites))throw Error()
+   if(!['Glide','Pulse'].includes(v?.app))throw Error()
    await save(v.app,v)
   })
-  act(account,t('Загрузить мои пресеты','Upload my presets'),()=>save('Presets',saved))
-  for(const app of ['Pulse','Glide','Presets']){
-   const path=route+'?app=eq.'+app
-   act(account,'↓ '+app,async()=>{
-    const rows=await request(path)
-    if(!rows.length)fail('Для '+app+' пока нет копии.','No backup for '+app+' yet.')
-    const {payload}=rows[0]
-    if(app==='Presets'){
-     if(!Array.isArray(payload)||!payload.every(row=>Array.isArray(row)&&typeof row[0]==='string'&&/^P49-[\w-]{34}$/.test(row[1])))throw Error()
-     if(confirm(t('Заменить местные пресеты?','Replace local presets?'))){localStorage.setItem('aven.codes',JSON.stringify(payload));saved.splice(0,saved.length,...payload);draw()}
-     return
+  act(account,t('Загрузить мои пресеты','Upload my presets'),()=>save('Presets',saved.slice()))
+  act(account,t('История копий','Backup history'),async()=>{
+   const rows=await request(route+'?select=app,revision,payload,saved_at,history')
+   history.replaceChildren()
+   if(!rows.length)add('p',t('Копий пока нет','No backups yet'),history)
+   for(const row of rows){
+    if(!apps.includes(row.app))continue
+    const details=add('details','',history)
+    add('summary',row.app+' · '+when(row),details)
+    for(const r of [row,...row.history]){
+     const block=add('div','',details);block.className='actions'
+     add('small',when(r),block)
+     act(block,t('Скачать','Download'),()=>download(row.app,r))
+     if(r!==row)act(block,t('Сделать текущей','Restore version'),()=>save(row.app,r.payload,row.revision))
     }
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.download=app+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+   }
+  })
+  account.append(history)
+  for(const app of apps){
+   act(account,'↓ '+app,async()=>{
+    const rows=await request(path(app)+'&select=payload,revision')
+    if(!rows.length)fail('Для '+app+' пока нет копии.','No backup for '+app+' yet.')
+    const {payload}=rows[0];validate(app,payload)
+    if(app==='Presets'){
+     if(confirm(t('Заменить местные пресеты?','Replace local presets?'))){localStorage.setItem('aven.codes',JSON.stringify(payload));saved.splice(0,saved.length,...payload);draw()}
+    }else download(app,rows[0])
    })
-   act(account,'× '+app,async()=>{if(confirm(t('Удалить из облака? ','Delete from cloud? ')+app)){await request(path,'DELETE');note.textContent=t('Удалено','Deleted')}})
+   act(account,'× '+app,async()=>{
+    const [r]=await request(path(app)+'&select=revision,saved_at')
+    if(!r||!confirm(app+' · '+when(r)+' · '+t('Удалить все версии из облака?','Delete all cloud versions?')))return
+    const result=await request(path(app)+'&revision=eq.'+r.revision+'&select=revision','DELETE')
+    if(!result?.length)conflict()
+    history.replaceChildren();note.textContent=t('Удалено','Deleted')
+   })
   }
  }
  panel()
@@ -206,9 +255,10 @@ function mountLibrary(box){
  }
 }
 
-function betaLink(){
+function betaLink(channel){
+ const main=channel==='stable'
  const button=(mode,ru,en)=>'<button data-shared="beta" data-mode="'+mode+'">'+t(ru,en)+'</button>'
- return '<section id="betaLink" class="link-tools"><h3>Mini Pulse · Beta</h3>'+
+ const html='<section id="betaLink" class="link-tools"><h3>Mini Pulse · Beta</h3>'+
  '<p data-link-info></p><div class="actions"><button class="primary" data-pair="beta">'+t('Связать Pulse и Glide','Connect Pulse and Glide')+'</button>'+
  '<button data-mini="mirror-on" hidden>'+t('Синхронизировать тему','Sync theme')+'</button>'+
  '<button data-mini="mirror-off" hidden>'+t('Отключить синхронизацию','Stop theme sync')+'</button>'+
@@ -217,16 +267,21 @@ function betaLink(){
  '<p>'+t('Игра включает Pure+ и приглушает Pulse. Кино выбирает Cinema и возвращает прежнее приглушение. Настройки сайта имеют приоритет.','Game selects Pure+ and lowers Pulse volume. Cinema selects Cinema and restores previous ducking. Site settings take priority.')+'</p>'+
  '<div class="actions">'+button('play','Игра','Game')+button('watch','Кино','Cinema')+button('eco','Экономия','Eco')+button('normal','Обычный','Normal')+'</div>'+
  '<div class="actions">'+button('auto','Системная','System')+button('dark','Тёмная','Dark')+button('light','Светлая','Light')+'</div></details><small role="status"></small></section>'
+ return main?html.replaceAll('betaLink','mainLink').replaceAll('="beta"','="stable"').replaceAll('data-mini=','data-main-mini=').replace('· Beta','· Stable'):html
 }
 function refreshLink(){
- const section=document.querySelector('#betaLink')
+ for(const main of [false,true])refreshChannel(main)
+}
+function refreshChannel(main){
+ const section=document.querySelector(main?'#mainLink':'#betaLink')
+ const mini=main?'data-main-mini':'data-mini'
  if(!section)return
- const states=ids.map(id=>document.documentElement.getAttribute('data-mini-'+id))
+ const states=ids.map(id=>document.documentElement.getAttribute((main?'data-main-mini-':'data-mini-')+id))
  const paired=states.every(s=>s==='on'||s==='sync'),sync=states.every(s=>s==='sync')
  section.querySelector('[data-pair]').hidden=paired
- section.querySelector('[data-mini="mirror-on"]').hidden=!paired||sync
- section.querySelector('[data-mini="mirror-off"]').hidden=!sync
- section.querySelector('[data-mini="disconnect"]').hidden=!paired
+ section.querySelector('['+mini+'="mirror-on"]').hidden=!paired||sync
+ section.querySelector('['+mini+'="mirror-off"]').hidden=!sync
+ section.querySelector('['+mini+'="disconnect"]').hidden=!paired
  section.querySelector('[data-link-info]').textContent=!paired?t('Свяжи расширения в этом браузере без ввода ID.','Pair in this browser without entering IDs.'):sync?t('Связано · тема синхронизируется в обе стороны.','Connected · two-way theme sync is on.'):t('Связано. Включи Pulse на вкладке с видео. При включении синхронизации сначала применится тема Glide.','Connected. Start Pulse on the video tab. Theme sync starts with the Glide theme.')
 }
-new MutationObserver(refreshLink).observe(document.documentElement,{attributes:true,attributeFilter:['data-mini-pulse','data-mini-glide']})
+new MutationObserver(refreshLink).observe(document.documentElement,{attributes:true,attributeFilter:['data-mini-pulse','data-mini-glide','data-main-mini-pulse','data-main-mini-glide']})

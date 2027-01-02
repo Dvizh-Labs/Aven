@@ -1,8 +1,8 @@
 const builds={
   "pulse": {
-    "version": "5.2.1",
-    "file": "Pulse-5.2.1.zip",
-    "sha256": "2c8c505562e6b6083b0c876d62aab25d723f124437ed793477104f6a3f43aeba"
+    "version": "6.0.0",
+    "file": "Pulse-6.0.0.zip",
+    "sha256": "a09b5a9122bcc5f80dc72313d594190144e447f5b0f96051e5942f465ec4fbe1"
   },
   "pulse-beta": {
     "version": "5.8.0",
@@ -10,9 +10,9 @@ const builds={
     "sha256": "cecc6811921cebb2e171ca50e12d4950917d31c65a543bd66f4d9af9d4e72125"
   },
   "glide": {
-    "version": "3.0.1",
-    "file": "Glide-3.0.1.zip",
-    "sha256": "b0aefecd303a85829a45b8a600a0ec614f8a61e17a950c6069d01c5324c87a84"
+    "version": "5.0.0",
+    "file": "Glide-5.0.0.zip",
+    "sha256": "ce1cd44c591eb40c6aead5ec27ffb57c9a97d1b569e2caf00dcff85d68c4392a"
   },
   "glide-beta": {
     "version": "4.9.0",
